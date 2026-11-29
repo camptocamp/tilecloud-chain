@@ -1,4 +1,4 @@
-c2cciutils[checks]==1.6.23
+c2cciutils[checks]==1.7.5 # 1.6.x pinned the markdown-table package that was removed from PyPI on 2026-11-27, breaking pip install; the dependency was dropped in 1.7.0
 poetry-dynamic-versioning==1.2.0
 poetry-plugin-export==1.6.0
 poetry-plugin-tweak-dependencies-version==1.5.7
