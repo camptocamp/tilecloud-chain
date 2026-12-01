@@ -4978,23 +4978,19 @@ webob = ">=1.8.3"
 
 [[package]]
 name = "pyramid-mako"
-version = "1.1.0"
+version = "1.2"
 description = "Mako template bindings for the Pyramid web framework"
 optional = false
-python-versions = "*"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "pyramid_mako-1.1.0-py2.py3-none-any.whl", hash = "sha256:76104592d292b6974cf7080aa52405c51f396a621535f01e274d7fe546e85a43"},
-    {file = "pyramid_mako-1.1.0.tar.gz", hash = "sha256:0066c863441f1c3ddea60cee1ccc50d00a91a317a8052ca44131da1a12a840e2"},
+    {file = "pyramid_mako-1.2-py3-none-any.whl", hash = "sha256:4521247c39bd1e1d41cd18ac1726697a3327d16c974778aa3ccb9bf72bd1efa3"},
+    {file = "pyramid_mako-1.2.tar.gz", hash = "sha256:e9c8da55a2235d0acd85c49301b1c9ddde225d0bf53afcf880a08d844125ec1e"},
 ]
 
 [package.dependencies]
 Mako = ">=1.1.0"
-pyramid = "*"
-
-[package.extras]
-docs = ["Sphinx (>=1.8.1)", "docutils", "pylons-sphinx-themes (>=1.0.8)", "repoze.sphinx.autointerface"]
-testing = ["WebTest (>=1.3.1)", "coverage", "nose"]
+pyramid = ">=1.3"
 
 [[package]]
 name = "pyramid-tm"
