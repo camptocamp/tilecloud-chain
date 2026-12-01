@@ -66,7 +66,7 @@ pyramid-mako = "1.1.0"
 python-dateutil = "2.9.0.post0"
 tilecloud = { version = "1.12.10", extras = ["azure", "aws", "redis", "wsgi"] }
 Jinja2 = "3.1.6"
-PyYAML = "6.0.3"
+PyYAML = "6.0.4"
 Shapely = "2.0.7"
 jsonschema = "4.23.0"
 pyramid = "2.0.2"
@@ -87,7 +87,7 @@ mako = "1.4.3"
 idna = "3.15"
 webob = "1.8.11"
 oauthlib = "4.0.1"
-gunicorn = "27.0.0"
+gunicorn = "27.0.1"
 
 [tool.poetry.group.dev.dependencies]
 prospector = { extras = ["with_mypy", "with_bandit", "with_pyroma", "with_ruff"], version = "1.13.3" }
