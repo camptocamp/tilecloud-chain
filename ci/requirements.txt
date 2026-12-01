@@ -1,4 +1,4 @@
-c2cciutils==1.1.*
+c2cciutils==1.7.5 # 1.1.x pinned the markdown-table package that was removed from PyPI on 2026-11-27, breaking pip install; the dependency was dropped in 1.7.0
 pip>=21.1 # not directly required, pinned by Snyk to avoid a vulnerability
 setuptools>=65.5.1 # not directly required, pinned by Snyk to avoid a vulnerability
 certifi>=2026.10.19 # not directly required, pinned by Snyk to avoid a vulnerability
