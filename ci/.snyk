@@ -74,4 +74,24 @@ ignore:
     - '*':
         reason: not compatible with used Poetry version
         created: 2026-11-17T19:48:51.000Z
+  SNYK-PYTHON-URLLIB3-16642024:
+    - '*':
+        reason: not compatible with used c2cciutils version, it pins urllib3==2.6.3
+        created: 2026-12-02T16:21:09.000Z
+  SNYK-PYTHON-URLLIB3-16642059:
+    - '*':
+        reason: not compatible with used c2cciutils version, it pins urllib3==2.6.3
+        created: 2026-12-02T16:21:09.000Z
+  SNYK-PYTHON-URLLIB3-20302844:
+    - '*':
+        reason: not compatible with used c2cciutils version, it pins urllib3==2.6.3
+        created: 2026-12-02T16:21:09.000Z
+  SNYK-PYTHON-URLLIB3-20302845:
+    - '*':
+        reason: not compatible with used c2cciutils version, it pins urllib3==2.6.3
+        created: 2026-12-02T16:21:09.000Z
+  SNYK-PYTHON-URLLIB3-20302846:
+    - '*':
+        reason: not compatible with used c2cciutils version, it pins urllib3==2.6.3
+        created: 2026-12-02T16:21:09.000Z
 patch: {}
