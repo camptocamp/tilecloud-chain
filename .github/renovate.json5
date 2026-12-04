@@ -108,5 +108,15 @@
       matchBaseBranches: ['1.17', '1.21', '1.22'],
       enabled: false,
     },
+    /**
+     * Disable cryptography update on version 1.17, the Docker image runs on Python 3.8 and
+     * the releases fixing the CVEs (48.0.1+) require Python >= 3.9, which pip cannot install,
+     * the related Snyk findings are ignored in the .snyk file of the 1.17 branch.
+     */
+    {
+      matchDepNames: ['cryptography'],
+      matchBaseBranches: ['1.17'],
+      enabled: false,
+    },
   ],
 }
