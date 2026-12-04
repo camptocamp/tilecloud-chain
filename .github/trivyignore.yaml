@@ -1,0 +1,6 @@
+version: 1
+
+misconfigurations:
+  # The images of the stabilization branches run as root on purpose; the non-root migration is done
+  # on the development branch only.
+  - id: DS-0002
