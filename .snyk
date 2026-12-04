@@ -1,0 +1,21 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+# ignores vulnerabilities until expiry date; change duration by modifying expiry date
+ignore:
+  SNYK-PYTHON-CRYPTOGRAPHY-17344551:
+    - '*':
+        reason: not compatible with used Python version
+        created: 2026-12-04T15:55:54.000Z
+  SNYK-PYTHON-CRYPTOGRAPHY-18516620:
+    - '*':
+        reason: not compatible with used Python version
+        created: 2026-12-04T15:55:54.000Z
+  SNYK-PYTHON-CRYPTOGRAPHY-18516621:
+    - '*':
+        reason: not compatible with used Python version
+        created: 2026-12-04T15:55:54.000Z
+  SNYK-PYTHON-CRYPTOGRAPHY-18516622:
+    - '*':
+        reason: not compatible with used Python version
+        created: 2026-12-04T15:55:54.000Z
+patch: {}
