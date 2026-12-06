@@ -710,14 +710,14 @@ virtualenv = ["virtualenv (>=20.36.1)"]
 
 [[package]]
 name = "c2casgiutils"
-version = "0.14.0"
+version = "0.15.0"
 description = "Common utilities for Camptocamp ASGI applications"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "c2casgiutils-0.14.0-py3-none-any.whl", hash = "sha256:164bc2291d281da7f0379b9c1d5868a9f41135c6a8b05a9424306ea04fab2fa1"},
-    {file = "c2casgiutils-0.14.0.tar.gz", hash = "sha256:7f5d3a272a3348103b4c88acb09b6a312fc1fb480aa89361b0dba676e2d37705"},
+    {file = "c2casgiutils-0.15.0-py3-none-any.whl", hash = "sha256:c86dabab9afc7f3fbcbaef490d9f66f5329e42f4e12c9db1bdeae36c7827ae97"},
+    {file = "c2casgiutils-0.15.0.tar.gz", hash = "sha256:e3679fa5b8c210ecd7c6918f74eb451ea0f37677c812172c50fea802851c9632"},
 ]
 
 [package.dependencies]
@@ -727,72 +727,76 @@ alembic = {version = "*", optional = true, markers = "extra == \"all\""}
 anyio = "*"
 fastapi = {version = "*", extras = ["standard"], optional = true, markers = "extra == \"all\""}
 prometheus-client = "*"
-prometheus-fastapi-instrumentator = "*"
+prometheus-fastapi-instrumentator = {version = "*", optional = true, markers = "extra == \"all\""}
 pydantic-settings = "*"
 pyjwt = "*"
 pyyaml = "*"
 redis = "*"
-sentry-sdk = {version = "*", extras = ["fastapi"]}
+sentry-sdk = {version = ">=3,<4", extras = ["fastapi"], optional = true, markers = "extra == \"all\""}
 sqlalchemy = {version = "*", optional = true, markers = "extra == \"all\""}
 
 [package.extras]
 alembic = ["alembic", "sqlalchemy"]
-all = ["alembic", "fastapi[standard]", "prometheus-fastapi-instrumentator", "sentry-sdk[fastapi]", "sqlalchemy"]
+all = ["alembic", "fastapi[standard]", "prometheus-fastapi-instrumentator", "sentry-sdk[fastapi] (>=3,<4)", "sqlalchemy"]
 fastapi = ["fastapi[standard]"]
 prometheus = ["prometheus-fastapi-instrumentator"]
-sentry = ["sentry-sdk[fastapi]"]
+sentry = ["sentry-sdk[fastapi] (>=3,<4)"]
 sqlalchemy = ["sqlalchemy"]
 
 [[package]]
 name = "c2cwsgiutils"
-version = "6.1.10"
+version = "6.2.1"
 description = "Common utilities for Camptocamp WSGI applications"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main", "dev"]
 files = [
-    {file = "c2cwsgiutils-6.1.10-py3-none-any.whl", hash = "sha256:638e5b7c076c5652b1ac96ef70a3189d5ace5a2cfdb7cfe874de9542002ee6b9"},
-    {file = "c2cwsgiutils-6.1.10.tar.gz", hash = "sha256:0de56a9cc26931ea08f9494a4c03810b28f7799aa6771b99c54c4f5e0ebe61a7"},
+    {file = "c2cwsgiutils-6.2.1-py3-none-any.whl", hash = "sha256:2acf616eb4fda5ca12a4da41811cb17f6501cc65f015d98b6b93e6e7febc7c3e"},
+    {file = "c2cwsgiutils-6.2.1.tar.gz", hash = "sha256:5bc81bf7c23df42e24bc67f090c6350a54cf09311e86627c8e936ce60fb62593"},
 ]
 
 [package.dependencies]
-alembic = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"alembic\" or extra == \"all\""}
+alembic = {version = "*", optional = true, markers = "extra == \"standard\""}
 cee_syslog_handler = "*"
-cornice = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-gunicorn = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-objgraph = {version = "*", optional = true, markers = "extra == \"debug\" or extra == \"all\""}
-pillow = "*"
-prometheus-client = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-psycopg2 = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-pyjwt = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"oauth2\" or extra == \"all\""}
-pyramid = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-pyramid_mako = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-pyramid-tm = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
+cornice = {version = "*", optional = true, markers = "extra == \"standard\""}
+coverage = {version = "*", optional = true, markers = "extra == \"debug\""}
+gunicorn = {version = "*", optional = true, markers = "extra == \"standard\""}
+objgraph = {version = "*", optional = true, markers = "extra == \"debug\""}
+Paste = {version = "*", optional = true, markers = "extra == \"standard\""}
+prometheus-client = "*"
+psutil = {version = "*", optional = true, markers = "extra == \"debug\""}
+psycopg2 = {version = "*", optional = true, markers = "extra == \"standard\""}
+pyjwt = {version = "*", optional = true, markers = "extra == \"oauth2\" or extra == \"standard\""}
+pyramid = {version = "*", optional = true, markers = "extra == \"standard\""}
+pyramid_mako = {version = "*", optional = true, markers = "extra == \"standard\""}
+pyramid-tm = {version = "*", optional = true, markers = "extra == \"standard\""}
 pyyaml = "*"
-redis = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"broadcast\" or extra == \"all\""}
+redis = {version = "*", optional = true, markers = "extra == \"broadcast\" or extra == \"standard\""}
 requests = "*"
-requests-oauthlib = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"oauth2\" or extra == \"all\""}
+requests-oauthlib = {version = "*", optional = true, markers = "extra == \"oauth2\" or extra == \"standard\""}
 scikit-image = {version = "*", optional = true, markers = "extra == \"test-images\""}
-sentry-sdk = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"sentry\" or extra == \"all\""}
-SQLAlchemy = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-SQLAlchemy-Utils = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
+sentry-sdk = {version = "*", optional = true, markers = "extra == \"standard\""}
+setuptools = "<81.0.0"
+SQLAlchemy = {version = ">=1.4.0,<3.0.0", optional = true, markers = "extra == \"standard\""}
+SQLAlchemy-Utils = {version = "*", optional = true, markers = "extra == \"standard\""}
 ujson = "*"
-urllib3 = "*"
-"zope.interface" = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
-"zope.sqlalchemy" = {version = "*", optional = true, markers = "extra == \"standard\" or extra == \"webserver\" or extra == \"all\""}
+waitress = {version = "*", optional = true, markers = "extra == \"standard\""}
+"zope.interface" = {version = "*", optional = true, markers = "extra == \"standard\""}
+"zope.sqlalchemy" = {version = "*", optional = true, markers = "extra == \"standard\""}
 
 [package.extras]
 alembic = ["alembic"]
-all = ["SQLAlchemy", "SQLAlchemy-Utils", "alembic", "boltons", "cornice", "gunicorn", "lxml", "objgraph", "prometheus-client", "psycopg2", "pyjwt", "pyramid", "pyramid-tm", "pyramid_mako", "redis", "requests-oauthlib", "sentry-sdk", "waitress", "zope.interface", "zope.sqlalchemy"]
+all = ["Paste", "SQLAlchemy (>=1.4.0,<3.0.0)", "SQLAlchemy-Utils", "alembic", "boltons", "cornice", "coverage", "gunicorn", "lxml", "objgraph", "psutil", "psycopg2", "pyjwt", "pyramid", "pyramid-tm", "pyramid_mako", "redis", "requests-oauthlib", "sentry-sdk", "waitress", "zope.interface", "zope.sqlalchemy"]
 broadcast = ["redis"]
-debug = ["objgraph"]
+debug = ["coverage", "objgraph", "psutil"]
 dev = ["waitress"]
 oauth2 = ["pyjwt", "requests-oauthlib"]
 sentry = ["sentry-sdk"]
-standard = ["SQLAlchemy", "SQLAlchemy-Utils", "alembic", "cornice", "gunicorn", "prometheus-client", "psycopg2", "pyjwt", "pyramid", "pyramid-tm", "pyramid_mako", "redis", "requests-oauthlib", "sentry-sdk", "zope.interface", "zope.sqlalchemy"]
+standard = ["Paste", "SQLAlchemy (>=1.4.0,<3.0.0)", "SQLAlchemy-Utils", "alembic", "cornice", "gunicorn", "psycopg2", "pyjwt", "pyramid", "pyramid-tm", "pyramid_mako", "redis", "requests-oauthlib", "sentry-sdk", "waitress", "zope.interface", "zope.sqlalchemy"]
 test-images = ["scikit-image"]
 tests = ["boltons", "lxml"]
-webserver = ["SQLAlchemy", "SQLAlchemy-Utils", "cornice", "gunicorn", "prometheus-client", "psycopg2", "pyramid", "pyramid-tm", "pyramid_mako", "zope.interface", "zope.sqlalchemy"]
+waitress = ["Paste", "SQLAlchemy (>=1.4.0,<3.0.0)", "SQLAlchemy-Utils", "cornice", "psycopg2", "pyramid", "pyramid-tm", "pyramid_mako", "waitress", "zope.interface", "zope.sqlalchemy"]
+webserver = ["SQLAlchemy (>=1.4.0,<3.0.0)", "SQLAlchemy-Utils", "cornice", "gunicorn", "psycopg2", "pyramid", "pyramid-tm", "pyramid_mako", "zope.interface", "zope.sqlalchemy"]
 
 [[package]]
 name = "caio"
@@ -1219,7 +1223,7 @@ version = "7.17.5"
 description = "Code coverage measurement for Python"
 optional = false
 python-versions = ">=3.11"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "coverage-7.17.5-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:d1509908115683c92428ab9da815f3f096a6fac847725acf16844c2ac3a5e8b3"},
     {file = "coverage-7.17.5-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:876e9baf231e2ee8094472cba165f91ea8702e1a5fbc1258369b995f6778730d"},
@@ -4063,7 +4067,7 @@ version = "0.26.0"
 description = "Python client for the Prometheus monitoring system."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "dev"]
 files = [
     {file = "prometheus_client-0.26.0-py3-none-any.whl", hash = "sha256:fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6"},
     {file = "prometheus_client-0.26.0.tar.gz", hash = "sha256:04a91bcf94e2cf74a44a1a874d651a2e853ed354b6e822f3b7487751465d5c2b"},
@@ -5965,24 +5969,24 @@ pydantic-settings = ">=2.0.3,<3.0.0"
 
 [[package]]
 name = "setuptools"
-version = "81.0.0"
+version = "80.10.2"
 description = "Easily download, build, install, upgrade, and uninstall Python packages"
 optional = false
 python-versions = ">=3.9"
 groups = ["main", "dev"]
 files = [
-    {file = "setuptools-81.0.0-py3-none-any.whl", hash = "sha256:fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6"},
-    {file = "setuptools-81.0.0.tar.gz", hash = "sha256:487b53915f52501f0a79ccfd0c02c165ffe06631443a886740b91af4b7a5845a"},
+    {file = "setuptools-80.10.2-py3-none-any.whl", hash = "sha256:95b30ddfb717250edb492926c92b5221f7ef3fbcc2b07579bcd4a27da21d0173"},
+    {file = "setuptools-80.10.2.tar.gz", hash = "sha256:8b0e9d10c784bf7d262c4e5ec5d4ec94127ce206e8738f29a437945fbc219b70"},
 ]
 
 [package.extras]
-check = ["pytest-checkdocs (>=2.4)", "pytest-ruff (>=0.2.1) ; sys_platform != \"cygwin\"", "ruff (>=0.13.0) ; sys_platform != \"cygwin\""]
+check = ["pytest-checkdocs (>=2.4)", "pytest-ruff (>=0.2.1) ; sys_platform != \"cygwin\"", "ruff (>=0.8.0) ; sys_platform != \"cygwin\""]
 core = ["importlib_metadata (>=6) ; python_version < \"3.10\"", "jaraco.functools (>=4)", "jaraco.text (>=3.7)", "more_itertools", "more_itertools (>=8.8)", "packaging (>=24.2)", "platformdirs (>=4.2.2)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "wheel (>=0.43.0)"]
 cover = ["pytest-cov"]
 doc = ["furo", "jaraco.packaging (>=9.3)", "jaraco.tidelift (>=1.4)", "pygments-github-lexers (==0.0.5)", "pyproject-hooks (!=1.1)", "rst.linker (>=1.9)", "sphinx (>=3.5)", "sphinx-favicon", "sphinx-inline-tabs", "sphinx-lint", "sphinx-notfound-page (>=1,<2)", "sphinx-reredirects", "sphinxcontrib-towncrier", "towncrier (<24.7)"]
 enabler = ["pytest-enabler (>=2.2)"]
 test = ["build[virtualenv] (>=1.0.3)", "filelock (>=3.4.0)", "ini2toml[lite] (>=0.14)", "jaraco.develop (>=7.21) ; python_version >= \"3.9\" and sys_platform != \"cygwin\"", "jaraco.envs (>=2.2)", "jaraco.path (>=3.7.2)", "jaraco.test (>=5.5)", "packaging (>=24.2)", "pip (>=19.1)", "pyproject-hooks (!=1.1)", "pytest (>=6,!=8.1.*)", "pytest-home (>=0.5)", "pytest-perf ; sys_platform != \"cygwin\"", "pytest-subprocess", "pytest-timeout", "pytest-xdist (>=3)", "tomli-w (>=1.0.0)", "virtualenv (>=13.0.0)", "wheel (>=0.44.0)"]
-type = ["importlib_metadata (>=7.0.2) ; python_version < \"3.10\"", "jaraco.develop (>=7.21) ; sys_platform != \"cygwin\"", "mypy (==1.18.*)", "pytest-mypy"]
+type = ["importlib_metadata (>=7.0.2) ; python_version < \"3.10\"", "jaraco.develop (>=7.21) ; sys_platform != \"cygwin\"", "mypy (==1.14.*)", "pytest-mypy"]
 
 [[package]]
 name = "shapely"
@@ -6866,6 +6870,22 @@ docs = ["Sphinx (>=4.3.2)", "pylons-sphinx-themes", "repoze.sphinx.autointerface
 testing = ["coverage", "pytest", "pytest-cov"]
 
 [[package]]
+name = "waitress"
+version = "3.0.2"
+description = "Waitress WSGI server"
+optional = false
+python-versions = ">=3.9.0"
+groups = ["main"]
+files = [
+    {file = "waitress-3.0.2-py3-none-any.whl", hash = "sha256:c56d67fd6e87c2ee598b76abdd4e96cfad1f24cacdea5078d382b1f9d7b5ed2e"},
+    {file = "waitress-3.0.2.tar.gz", hash = "sha256:682aaaf2af0c44ada4abfb70ded36393f0e307f4ab9456a215ce0020baefc31f"},
+]
+
+[package.extras]
+docs = ["Sphinx (>=1.8.1)", "docutils", "pylons-sphinx-themes (>=1.0.9)"]
+testing = ["coverage (>=7.6.0)", "pytest", "pytest-cov"]
+
+[[package]]
 name = "watchfiles"
 version = "1.3.0"
 description = "Simple, modern and high performance file watching and code reload in python."
@@ -7465,4 +7485,4 @@ test = ["packaging", "zope.testing"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "93050980f95bca624003806ef803c15005cc895d56a01ea17cba80e93a799f46"
+content-hash = "5b77dd183f49de1b17135ab16ead237641d3eaa04f840ea754cc6886b9075f7b"

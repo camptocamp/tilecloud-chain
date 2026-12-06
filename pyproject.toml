@@ -23,7 +23,7 @@ version = "0.0.0"
 [tool.poetry.dependencies]
 # Minimal version should also be set in the jsonschema-gentypes.yaml file
 python = ">=3.12,<3.15"
-c2casgiutils = { version = "0.14.0", extras = ["all"] }
+c2casgiutils = { version = "0.15.0", extras = ["all"] }
 fastapi = {extras = ["standard"], version = "0.165.0"}
 python-dateutil = "2.9.0.post0"
 tilecloud = { version = "1.14.0", extras = ["azure", "aws", "redis", "wsgi"] }
@@ -51,7 +51,7 @@ prometheus-fastapi-instrumentator = "8.1.0"
 prospector = { extras = ["with_mypy", "with_bandit", "with_pyroma", "with_ruff"], version = "1.20.1" }
 prospector-profile-duplicated = "1.12.0"
 prospector-profile-utils = "1.27.0"
-c2cwsgiutils = { version = "6.1.10", extras = ["test_images"] }
+c2cwsgiutils = { version = "6.2.1", extras = ["test_images"] }
 scikit-image = { version = "0.26.0" }
 pytest = "9.2.0"
 testfixtures = "12.4.0"
