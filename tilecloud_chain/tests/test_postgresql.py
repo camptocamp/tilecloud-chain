@@ -106,6 +106,7 @@ async def test_retry(queue: tuple[int, int, int], SessionMaker: sessionmaker, ti
     with SessionMaker() as session:
         job = session.query(Job).filter(Job.id == job_id).one()
         assert job.status == _STATUS_ERROR
+        assert job.finished_at is not None
 
     await tilestore.retry(job_id, Path("config.yaml"))
 
@@ -113,6 +114,7 @@ async def test_retry(queue: tuple[int, int, int], SessionMaker: sessionmaker, ti
         job = session.query(Job).filter(Job.id == job_id).one()
         assert job.status == _STATUS_STARTED
         assert job.tiles_started_at is None
+        assert job.finished_at is None
         assert job.meta_tiles_total == 1
         metatiles = session.query(Queue).filter(Queue.job_id == job_id).all()
         assert len(metatiles) == 1
@@ -202,6 +204,17 @@ def test_format_duration_one_day_one_hour_text() -> None:
     assert _format_duration(86400 + 3600) == "1 day 1 hour"
 
 
+def test_format_duration_seconds_text() -> None:
+    assert _format_duration(0) == "0 seconds"
+    assert _format_duration(1) == "1 second"
+    assert _format_duration(45) == "45 seconds"
+
+
+def test_format_duration_minutes_unchanged_for_over_a_minute() -> None:
+    assert _format_duration(60) == "1 minutes"
+    assert _format_duration(59 * 60 + 59) == "59 minutes"
+
+
 @pytest.mark.asyncio
 async def test_cancel(
     queue: tuple[int, int, int],
@@ -225,6 +238,7 @@ async def test_cancel(
         assert len(metatiles) == 0
         job = session.query(Job).filter(Job.id == job_id).one()
         assert job.status == _STATUS_CANCELLED
+        assert job.finished_at is not None
 
 
 @pytest.mark.asyncio
@@ -252,6 +266,31 @@ async def test_maintenance_status_done(
     with SessionMaker() as session:
         job = session.query(Job).filter(Job.id == job_id).one()
         assert job.status == _STATUS_DONE
+        assert job.finished_at is not None
+
+
+@pytest.mark.asyncio
+async def test_get_status_with_duration(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    job_id, _, _ = queue
+
+    tile_1 = await anext(tilestore.list())
+    tile_2 = await anext(tilestore.list())
+
+    await tilestore.delete_one(tile_1)
+    await tilestore.delete_one(tile_2)
+
+    # The maintenance was already run by list(), force a new run
+    tilestore._last_maintenance = None
+    await tilestore._maintenance()
+
+    statuses = await tilestore.get_status(Path("config.yaml"))
+    status = next(status for status in statuses if status[0].id == job_id)
+    assert status[3] is None
+    assert status[4] is not None
 
 
 @pytest.mark.asyncio

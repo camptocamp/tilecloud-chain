@@ -1,9 +1,13 @@
 # Copyright (c) 2026 by Camptocamp
+import urllib.parse
+from datetime import UTC, datetime
 from io import StringIO
+from pathlib import Path
 from types import SimpleNamespace
 from typing import IO, Any, cast
 from unittest.mock import AsyncMock, Mock
 
+import jinja2
 import pyproj
 import pytest
 from c2casgiutils.config import GitHubAccessType
@@ -331,3 +335,86 @@ def test_get_proj4js_def_transform_matches_official_pipeline() -> None:
         x_ref, y_ref = transformer_ref.transform(*point)
         assert abs(x_def - x_ref) < 1.0
         assert abs(y_def - y_ref) < 1.0
+
+
+def test_admin_index_displays_job_duration() -> None:
+    """The admin index page renders the total duration of finished jobs."""
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(str(Path(admin.__file__).parent.parent / "templates")),
+        autoescape=True,
+    )
+    env.globals["url_for"] = lambda *_args, **_kwargs: "/tiles/admin/"
+    job = SimpleNamespace(
+        id=1,
+        name="Test job",
+        command="generate-tiles --layer=point",
+        status="done",
+        message=None,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    html = env.get_template("admin_index.html").render(
+        nonce="nonce",
+        admin_path="/tiles/admin",
+        has_access=True,
+        read_only=False,
+        auth_info=SimpleNamespace(
+            is_logged_in=True,
+            user=SimpleNamespace(display_name="Test", url="http://localhost/test"),
+        ),
+        auth_type=admin.auth.AuthenticationType.TEST,
+        AuthenticationType=admin.auth.AuthenticationType,
+        secret=None,
+        current_url="http://localhost/tiles/admin/",
+        commands=[],
+        status=None,
+        jobs_status=[(job, [], [], None, "1 minute")],
+        footer=None,
+        footer_classes="",
+        urlencode=urllib.parse.urlencode,
+        structure_errors=[],
+        deprecation_warnings=[],
+        request=None,
+    )
+    assert "Total duration: <strong>1 minute</strong>" in html
+
+
+def test_admin_index_without_duration_for_started_jobs() -> None:
+    """The admin index page renders no total duration for jobs still running."""
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(str(Path(admin.__file__).parent.parent / "templates")),
+        autoescape=True,
+    )
+    env.globals["url_for"] = lambda *_args, **_kwargs: "/tiles/admin/"
+    job = SimpleNamespace(
+        id=2,
+        name="Running job",
+        command="generate-tiles --layer=point",
+        status="started",
+        message=None,
+        created_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
+    html = env.get_template("admin_index.html").render(
+        nonce="nonce",
+        admin_path="/tiles/admin",
+        has_access=True,
+        read_only=True,
+        auth_info=SimpleNamespace(
+            is_logged_in=True,
+            user=SimpleNamespace(display_name="Test", url="http://localhost/test"),
+        ),
+        auth_type=admin.auth.AuthenticationType.TEST,
+        AuthenticationType=admin.auth.AuthenticationType,
+        secret=None,
+        current_url="http://localhost/tiles/admin/",
+        commands=[],
+        status=None,
+        jobs_status=[(job, [], [], "45 seconds", None)],
+        footer=None,
+        footer_classes="",
+        urlencode=urllib.parse.urlencode,
+        structure_errors=[],
+        deprecation_warnings=[],
+        request=None,
+    )
+    assert "Total duration" not in html
+    assert "Estimated remaining time: <strong>45 seconds</strong>" in html
