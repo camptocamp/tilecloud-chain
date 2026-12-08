@@ -468,7 +468,8 @@ be changed with ``TILECLOUD_CHAIN__POSTGRESQL__MAINTENANCE_INTERVAL``.
 See the [configuration reference](https://github.com/camptocamp/tilecloud-chain/blob/master/tilecloud_chain/CONFIG.md#definitions/postgresql) for the other configuration possibilities.
 
 With that the admin page is enhance with a job concept with enhanced status and they can be
-canceled, and restarted.
+canceled, and restarted. For a finished job (``done``, ``error`` or ``cancelled``) the admin page
+displays its total duration, from the job creation to its end.
 
 When retrying a job in error from the admin page, only the meta tiles currently in error are
 requeued. Successfully generated meta tiles are kept as-is and are not regenerated.
@@ -745,7 +746,8 @@ Display queue status:
     generate-controller --status
 
 With Redis/SQS this prints queue counters. With PostgreSQL this prints the job list with
-per-job counters (to generate, pending, in error) and ETA when available.
+per-job counters (to generate, pending, in error), the ETA when the job is running and the
+total duration when the job is finished.
 
 
 Explain cost
