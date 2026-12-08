@@ -382,7 +382,7 @@ def test_format_error_context() -> None:
     )
     assert message == (
         "TimeoutError: <no message>\n"
-        "URL: http://example.com/tile.png (after 1.500 s)\n"
+        "URL: http://example.com/tile.png\nElapsed: 1.500 s\n"
         "Step: get tile\n"
         "Layer: point\n"
         "Host: mapserver\n"
