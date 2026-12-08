@@ -67,9 +67,8 @@ def format_error(error: BaseException | str, context: ErrorContext | None = None
 
     if context is not None:
         if context.url is not None:
-            elapsed = "" if context.duration is None else f" (after {context.duration:.3f} s)"
-            lines.append(f"URL: {context.url}{elapsed}")
-        elif context.duration is not None:
+            lines.append(f"URL: {context.url}")
+        if context.duration is not None:
             lines.append(f"Elapsed: {context.duration:.3f} s")
         if context.step is not None:
             lines.append(f"Step: {context.step}")
