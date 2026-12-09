@@ -1850,7 +1850,7 @@ Size per tile: 4[0-9][0-9] o
             r"WMS server error: \s+msWMSLoadGetMapParams\(\): "
             r"WMS server error\. Invalid layer\(s\) given in the LAYERS parameter\. "
             r"A layer might be disabled for this request\. Check wms/ows_enable_request settings\. \s+"
-            r"URL: http:[^ ]+ \(after [0-9]+\.[0-9]+ s\) Layer: point_error Host: localhost"
+            r"URL: http:[^ ]+ Elapsed: [0-9]+\.[0-9]+ s Layer: point_error Host: localhost"
         )
         await self.assert_main_except_equals(
             cmd=".build/venv/bin/generate-tiles -q -c tilegeneration/test-nosns.yaml -l point_error",
