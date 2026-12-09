@@ -47,8 +47,8 @@ camptocamp/tilecloud-chain:latest:
   ubuntu_24_04/libbrotli1: 1.1.0-2ubuntu0.1
   ubuntu_24_04/libbsd0: 0.12.1-1build1.1
   ubuntu_24_04/libbz2-1.0: 1.0.8-5.1ubuntu0.1
-  ubuntu_24_04/libc-bin: 2.39-0ubuntu8.12
-  ubuntu_24_04/libc6: 2.39-0ubuntu8.12
+  ubuntu_24_04/libc-bin: 2.39-0ubuntu8.13
+  ubuntu_24_04/libc6: 2.39-0ubuntu8.13
   ubuntu_24_04/libcairo2: 1.18.0-3build1
   ubuntu_24_04/libcap-ng0: 0.8.4-2build2
   ubuntu_24_04/libcap2: 1:2.66-5ubuntu2.4
@@ -92,9 +92,9 @@ camptocamp/tilecloud-chain:latest:
   ubuntu_24_04/libhdf4-0-alt: 4.2.16-4build1
   ubuntu_24_04/libhdf5-103-1t64: 1.10.10+repack-3.1ubuntu4
   ubuntu_24_04/libhdf5-hl-100t64: 1.10.10+repack-3.1ubuntu4
-  ubuntu_24_04/libheif-plugin-aomdec: 1.17.6-1ubuntu4.10
-  ubuntu_24_04/libheif-plugin-libde265: 1.17.6-1ubuntu4.10
-  ubuntu_24_04/libheif1: 1.17.6-1ubuntu4.10
+  ubuntu_24_04/libheif-plugin-aomdec: 1.17.6-1ubuntu4.11
+  ubuntu_24_04/libheif-plugin-libde265: 1.17.6-1ubuntu4.11
+  ubuntu_24_04/libheif1: 1.17.6-1ubuntu4.11
   ubuntu_24_04/libhogweed6t64: 3.9.1-2.2build1.1
   ubuntu_24_04/libicu74: 74.2-1ubuntu3.3
   ubuntu_24_04/libidn2-0: 2.3.7-2build1.1
