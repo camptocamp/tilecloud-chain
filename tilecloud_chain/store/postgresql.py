@@ -123,7 +123,10 @@ def _format_duration(seconds: int) -> str:
     seconds = max(seconds, 0)
     days, rem = divmod(seconds, 86400)
     hours, rem = divmod(rem, 3600)
-    minutes, _secs = divmod(rem, 60)
+    minutes, secs = divmod(rem, 60)
+    if days == 0 and hours == 0 and minutes == 0:
+        second_label = "second" if secs == 1 else "seconds"
+        return f"{secs} {second_label}"
     if days > 0:
         day_label = "day" if days == 1 else "days"
         hour_label = "hour" if hours == 1 else "hours"
@@ -161,6 +164,7 @@ class Job(Base):
     )
     started_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     tiles_started_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     meta_tiles_total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     def __repr__(self) -> str:
@@ -224,6 +228,7 @@ async def _start_job(
                     _LOGGER.error("Job %d not found", job_id)
                     return
                 job.status = _STATUS_ERROR
+                job.finished_at = dt.datetime.now(tz=dt.UTC)
                 job.message = (
                     f"The given command '{command0}' is not allowed, allowed command are: "
                     f"{', '.join(allowed_commands)}"
@@ -245,6 +250,7 @@ async def _start_job(
                         _LOGGER.error("Job %d not found", job_id)
                         return
                     job.status = _STATUS_ERROR
+                    job.finished_at = dt.datetime.now(tz=dt.UTC)
                     job.message = f"The argument {arg} is not allowed, allowed arguments are: {', '.join(allowed_arguments)}"
                     await session.commit()
                 return
@@ -299,6 +305,7 @@ async def _start_job(
                     job.message = out.getvalue()[: settings.max_output_length]
                     if error:
                         job.tiles_started_at = None
+                        job.finished_at = dt.datetime.now(tz=dt.UTC)
                 await session.commit()
             return
 
@@ -317,6 +324,7 @@ async def _start_job(
             job = result.scalar()
             assert job is not None
             job.status = _STATUS_DONE if completed_process.returncode == 0 else _STATUS_ERROR
+            job.finished_at = dt.datetime.now(tz=dt.UTC)
             job.message = stdout.decode()
             if stderr:
                 job.message += "\nError:\n" + stderr.decode()
@@ -399,7 +407,7 @@ class PostgresqlTileStore(AsyncTileStore):
                     text(
                         "SELECT column_name FROM information_schema.columns "
                         "WHERE table_schema = :schema AND table_name = 'job' "
-                        "AND column_name IN ('tiles_started_at', 'meta_tiles_total')",
+                        "AND column_name IN ('tiles_started_at', 'finished_at', 'meta_tiles_total')",
                     ).bindparams(schema=_schema),
                 )
                 existing_columns = {row[0] for row in result}
@@ -408,6 +416,12 @@ class PostgresqlTileStore(AsyncTileStore):
                     await connection.execute(
                         text(
                             f'ALTER TABLE "{_schema}"."job" ADD COLUMN tiles_started_at TIMESTAMPTZ',
+                        ),
+                    )
+                if "finished_at" not in existing_columns:
+                    await connection.execute(
+                        text(
+                            f'ALTER TABLE "{_schema}"."job" ADD COLUMN finished_at TIMESTAMPTZ',
                         ),
                     )
                 if "meta_tiles_total" not in existing_columns:
@@ -501,6 +515,7 @@ class PostgresqlTileStore(AsyncTileStore):
                 .values(
                     status=_STATUS_STARTED,
                     tiles_started_at=None,
+                    finished_at=None,
                     meta_tiles_total=count_result,
                 ),
             )
@@ -526,13 +541,17 @@ class PostgresqlTileStore(AsyncTileStore):
             await session.execute(
                 delete(Queue).where(and_(Queue.job_id == job_id, Queue.status == _STATUS_CREATED)),
             )
-            await session.execute(update(Job).where(Job.id == job_id).values(status=_STATUS_CANCELLED))
+            await session.execute(
+                update(Job)
+                .where(Job.id == job_id)
+                .values(status=_STATUS_CANCELLED, finished_at=dt.datetime.now(tz=dt.UTC))
+            )
             await session.commit()
 
     async def get_status(
         self,
         config_filename: Path,
-    ) -> list[tuple[Job, list[dict[str, int]], list[str], str | None]]:
+    ) -> list[tuple[Job, list[dict[str, int]], list[str], str | None, str | None]]:
         """
         Get the jobs.
 
@@ -541,9 +560,10 @@ class PostgresqlTileStore(AsyncTileStore):
         - the status of the job
         - the last 5 meta tiles errors
         - an estimated remaining time (for started jobs)
+        - the total duration (for finished jobs)
         """
         assert self.SessionMaker is not None
-        result: list[tuple[Job, list[dict[str, int]], list[str], str | None]] = []
+        result: list[tuple[Job, list[dict[str, int]], list[str], str | None, str | None]] = []
         async with self.SessionMaker() as session:
             now = dt.datetime.now(tz=dt.UTC)
             jobs_result = await session.execute(
@@ -632,7 +652,14 @@ class PostgresqlTileStore(AsyncTileStore):
                     elif remaining == 0:
                         eta = _format_duration(0)
 
-                result.append((job, status, errors_by_job.get(job.id, []), eta))
+                duration: str | None = None
+                if (
+                    job.status in (_STATUS_DONE, _STATUS_ERROR, _STATUS_CANCELLED)
+                    and job.finished_at is not None
+                ):
+                    duration = _format_duration(int((job.finished_at - job.created_at).total_seconds()))
+
+                result.append((job, status, errors_by_job.get(job.id, []), eta, duration))
         return result
 
     async def _maintenance(self) -> None:
@@ -747,6 +774,7 @@ class PostgresqlTileStore(AsyncTileStore):
                             job.status = _STATUS_ERROR
                         else:
                             job.status = _STATUS_DONE
+                        job.finished_at = dt.datetime.now(tz=dt.UTC)
                 await session.commit()
             async with self.SessionMaker() as session:
                 # Restart the too long pending meta tiles
