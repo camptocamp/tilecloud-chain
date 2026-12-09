@@ -17,7 +17,11 @@ RUN --mount=type=cache,target=/var/lib/apt/lists \
         optipng jpegoptim pngquant \
         postgresql-client net-tools iputils-ping \
         python3-pip python3-venv \
-    && python3 -m venv --system-site-packages /venv
+    && python3 -m venv --system-site-packages /venv \
+    # The Ubuntu 26.04 image ships Canonical's Pebble as an untracked Go binary (not
+    # patchable by apt, https://bugs.launchpad.net/cloud-images/+bug/2153133), we don't use it
+    && rm -rf /usr/bin/pebble /var/lib/pebble \
+    && test ! -e /usr/bin/pebble
 
 ENV PATH=/venv/bin:$PATH
 ENV C2C__ROUTE_PREFIX=/tiles/
