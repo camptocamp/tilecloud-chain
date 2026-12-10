@@ -42,7 +42,7 @@ import sqlalchemy.schema
 import sqlalchemy.sql.functions
 from anyio import Path
 from prometheus_client import Counter, Gauge, Summary
-from sqlalchemy import JSON, DateTime, Integer, Unicode, and_, delete, select, text, update
+from sqlalchemy import JSON, DateTime, Integer, Unicode, and_, case, delete, select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from tilecloud import Tile, TileCoord
@@ -64,6 +64,11 @@ _PENDING_COUNTER = Gauge(
     "Number of pending messages in PostgreSQL",
     ["job_id", "config_filename"],
 )
+_RETRY_COUNTER = Gauge(
+    "tilecloud_postgresql_retry",
+    "Number of messages to retry in PostgreSQL",
+    ["job_id", "config_filename"],
+)
 _READ_ERROR_COUNTER = Counter(
     "tilecloud_postgresql_read_error",
     "Number of read errors on PostgreSQL",
@@ -81,6 +86,8 @@ _MAINTENANCE_SUMMARY = Summary("tilecloud_postgresql_maintenance", "Time spent i
 # Queue status:
 # - created: the meta tile job is created
 # - pending: the meta tile is processing
+# - retry: the meta tile failed with a transient error and is queued again, it will be
+#   processed only when there is no more created meta tiles, and with a slower lane
 # - error: the meta tile is in error
 _STATUS_CREATED = "created"
 _STATUS_STARTED = "started"
@@ -88,6 +95,7 @@ _STATUS_ERROR = "error"
 _STATUS_DONE = "done"
 _STATUS_CANCELLED = "cancelled"
 _STATUS_PENDING = "pending"
+_STATUS_RETRY = "retry"
 
 _schema = settings.postgresql.schema_name
 
@@ -183,6 +191,8 @@ class Queue(Base):
     zoom: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
     status: Mapped[str] = mapped_column(Unicode, nullable=False, default=_STATUS_CREATED, index=True)
     error: Mapped[str | None] = mapped_column(Unicode)
+    # number of transient errors already retried, used to limit the automatic retries
+    error_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     started_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     # Like this:
     # {
@@ -431,6 +441,21 @@ class PostgresqlTileStore(AsyncTileStore):
                             "ADD COLUMN meta_tiles_total INTEGER NOT NULL DEFAULT 0",
                         ),
                     )
+
+                result = await connection.execute(
+                    text(
+                        "SELECT column_name FROM information_schema.columns "
+                        "WHERE table_schema = :schema AND table_name = 'queue' "
+                        "AND column_name = 'error_count'",
+                    ).bindparams(schema=_schema),
+                )
+                if not {row[0] for row in result}:
+                    await connection.execute(
+                        text(
+                            f'ALTER TABLE "{_schema}"."queue" '
+                            "ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0",
+                        ),
+                    )
                 await connection.commit()
 
         try:
@@ -539,7 +564,12 @@ class PostgresqlTileStore(AsyncTileStore):
                 message = f"Job {job_id} not found, with the correct status, for the host"
                 raise PostgresqlTileStoreError(message)
             await session.execute(
-                delete(Queue).where(and_(Queue.job_id == job_id, Queue.status == _STATUS_CREATED)),
+                delete(Queue).where(
+                    and_(
+                        Queue.job_id == job_id,
+                        Queue.status.in_((_STATUS_CREATED, _STATUS_RETRY)),
+                    ),
+                ),
             )
             await session.execute(
                 update(Job)
@@ -576,10 +606,11 @@ class PostgresqlTileStore(AsyncTileStore):
                 return result
 
             job_ids = [job.id for job in jobs]
-            queue_statuses = (_STATUS_CREATED, _STATUS_PENDING, _STATUS_ERROR)
+            queue_statuses = (_STATUS_CREATED, _STATUS_PENDING, _STATUS_RETRY, _STATUS_ERROR)
             status_labels = {
                 _STATUS_CREATED: "generate",
                 _STATUS_PENDING: "pending",
+                _STATUS_RETRY: "retry",
                 _STATUS_ERROR: "error",
             }
 
@@ -636,6 +667,7 @@ class PostgresqlTileStore(AsyncTileStore):
 
                 nb_generate = sum(data.get("generate", 0) for data in result_by_zoom_level.values())
                 nb_pending = sum(data.get("pending", 0) for data in result_by_zoom_level.values())
+                nb_retry = sum(data.get("retry", 0) for data in result_by_zoom_level.values())
                 nb_error = sum(data.get("error", 0) for data in result_by_zoom_level.values())
 
                 eta: str | None = None
@@ -644,7 +676,7 @@ class PostgresqlTileStore(AsyncTileStore):
                     and job.tiles_started_at is not None
                     and job.meta_tiles_total > 0
                 ):
-                    remaining = min(nb_generate + nb_pending + nb_error, job.meta_tiles_total)
+                    remaining = min(nb_generate + nb_pending + nb_retry + nb_error, job.meta_tiles_total)
                     processed = max(job.meta_tiles_total - remaining, 0)
                     elapsed_seconds = int((now - job.tiles_started_at).total_seconds())
                     if processed > 0 and elapsed_seconds > 0:
@@ -761,7 +793,14 @@ class PostgresqlTileStore(AsyncTileStore):
                     )
                     assert nb_pending is not None
                     _PENDING_COUNTER.labels(job.id, job.config_filename).set(1.0 * nb_pending)
-                    if nb_messages == 0 and nb_pending == 0:
+                    nb_retry = await session.scalar(
+                        select(sqlalchemy.sql.functions.count(Queue.id)).where(
+                            and_(Queue.status == _STATUS_RETRY, Queue.job_id == job.id),
+                        ),
+                    )
+                    assert nb_retry is not None
+                    _RETRY_COUNTER.labels(job.id, job.config_filename).set(1.0 * nb_retry)
+                    if nb_messages == 0 and nb_pending == 0 and nb_retry == 0:
                         count_result = await session.scalar(
                             select(sqlalchemy.sql.functions.count(Queue.id)).where(
                                 and_(
@@ -777,14 +816,27 @@ class PostgresqlTileStore(AsyncTileStore):
                         job.finished_at = dt.datetime.now(tz=dt.UTC)
                 await session.commit()
             async with self.SessionMaker() as session:
-                # Restart the too long pending meta tiles
-                result = await session.execute(
+                too_old = dt.datetime.now(tz=dt.UTC) - dt.timedelta(minutes=self.max_pending_minutes)
+                # Restart the too long pending meta tiles which already failed with a transient
+                # error on the slower retry lane, the others on the standard lane
+                await session.execute(
                     update(Queue)
                     .where(
                         and_(
                             Queue.status == _STATUS_PENDING,
-                            Queue.started_at
-                            < dt.datetime.now(tz=dt.UTC) - dt.timedelta(minutes=self.max_pending_minutes),
+                            Queue.started_at < too_old,
+                            Queue.error_count > 0,
+                        ),
+                    )
+                    .values(status=_STATUS_RETRY),
+                )
+                await session.execute(
+                    update(Queue)
+                    .where(
+                        and_(
+                            Queue.status == _STATUS_PENDING,
+                            Queue.started_at < too_old,
+                            Queue.error_count == 0,
                         ),
                     )
                     .values(status=_STATUS_CREATED),
@@ -837,10 +889,17 @@ class PostgresqlTileStore(AsyncTileStore):
                             select(Queue)
                             .join(Job, Queue.job_id == Job.id)
                             .with_for_update(of=Queue, skip_locked=True)
-                            .order_by(Job.created_at.asc(), Queue.id.asc())
+                            .order_by(
+                                Job.created_at.asc(),
+                                # the meta tiles to retry are processed only when there is no
+                                # more meta tile to generate, the retry is slower than the
+                                # initial generation
+                                case((Queue.status == _STATUS_CREATED, 0), else_=1).asc(),
+                                Queue.id.asc(),
+                            )
                             .where(
                                 and_(
-                                    Queue.status == _STATUS_CREATED,
+                                    Queue.status.in_((_STATUS_CREATED, _STATUS_RETRY)),
                                     Job.status == _STATUS_STARTED,
                                     Job.config_filename == config_filename,
                                 )
@@ -852,6 +911,7 @@ class PostgresqlTileStore(AsyncTileStore):
                             config_filenames.remove(config_filename)
                             continue
                         job_id = sqlalchemy_tile.job_id
+                        is_retry = sqlalchemy_tile.status == _STATUS_RETRY
                         sqlalchemy_tile.status = _STATUS_PENDING
                         now = dt.datetime.now(tz=dt.UTC)
                         sqlalchemy_tile.started_at = now
@@ -869,6 +929,7 @@ class PostgresqlTileStore(AsyncTileStore):
                         meta_tile = _decode_message(
                             sqlalchemy_tile.meta_tile,
                             postgresql_id=sqlalchemy_tile.id,
+                            is_retry=is_retry,
                         )
                         await session.commit()
                     has_tile = True
@@ -935,7 +996,18 @@ class PostgresqlTileStore(AsyncTileStore):
                 )
                 sqlalchemy_tile = result.scalar()
                 if sqlalchemy_tile is not None:
-                    sqlalchemy_tile.status = _STATUS_ERROR
+                    if getattr(tile, "retryable", False) and sqlalchemy_tile.error_count < getattr(
+                        tile,
+                        "retry_attempts",
+                        0,
+                    ):
+                        # a transient error, most likely on a heavy tile, the meta tile is queued
+                        # again on the slower retry lane, processed only when there is no more
+                        # meta tile to generate, with a lower concurrency on its host
+                        sqlalchemy_tile.status = _STATUS_RETRY
+                        sqlalchemy_tile.error_count += 1
+                    else:
+                        sqlalchemy_tile.status = _STATUS_ERROR
                     sqlalchemy_tile.error = formatted_error
                     await session.commit()
             else:

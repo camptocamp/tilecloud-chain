@@ -15,6 +15,23 @@
           "type": "integer",
           "title": "Default concurrent limit",
           "description": "Default limit of concurrent request on the same host (can be set with the `TILECLOUD_CHAIN__HOST_CONCURRENT` environment variable)"
+        },
+        "retry": {
+          "type": "object",
+          "title": "Default automatic retry",
+          "description": "Default configuration of the automatic retry of the meta tiles that failed with a transient error (timeout, connection error or transient HTTP status, 429 or server error)",
+          "properties": {
+            "attempts": {
+              "type": "integer",
+              "title": "Retry attempts",
+              "description": "Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: no automatic retry)"
+            },
+            "concurrent": {
+              "type": "integer",
+              "title": "Default retry concurrent limit",
+              "description": "Default limit of concurrent request on the same host for the automatically retried meta tiles (default: the concurrent limit)"
+            }
+          }
         }
       }
     },
@@ -29,6 +46,23 @@
             "type": "integer",
             "title": "Concurrent limit",
             "description": "Limit of concurrent request on the host"
+          },
+          "retry": {
+            "type": "object",
+            "title": "Automatic retry",
+            "description": "Configuration of the automatic retry of the meta tiles that failed with a transient error (timeout, connection error or transient HTTP status, 429 or server error)",
+            "properties": {
+              "attempts": {
+                "type": "integer",
+                "title": "Retry attempts",
+                "description": "Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: no automatic retry)"
+              },
+              "concurrent": {
+                "type": "integer",
+                "title": "Retry concurrent limit",
+                "description": "Limit of concurrent request on the host for the automatically retried meta tiles (default: the concurrent limit)"
+              }
+            }
           }
         }
       }

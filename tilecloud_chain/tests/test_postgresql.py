@@ -19,6 +19,7 @@ from tilecloud_chain.store.postgresql import (
     _STATUS_DONE,
     _STATUS_ERROR,
     _STATUS_PENDING,
+    _STATUS_RETRY,
     _STATUS_STARTED,
     Job,
     PostgresqlTileStore,
@@ -500,3 +501,188 @@ async def test_maintenance_rate_limit(
     assert tilestore._last_maintenance is not None
     assert tilestore._last_maintenance > first_run
     assert get_statuses() == [_STATUS_CREATED, _STATUS_CREATED]
+
+
+@pytest.mark.asyncio
+async def test_delete_one_transient_error_requeued(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """A transient error, with retry attempts left, queues the meta tile again on the retry lane."""
+    _job_id, metatile_0_id, _metatile_1_id = queue
+
+    tile = await anext(tilestore.list())
+    tile.error = "TimeoutError: <no message>"  # type: ignore[assignment]
+    tile.retryable = True
+    tile.retry_attempts = 2
+    await tilestore.delete_one(tile)
+
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        assert metatile.status == _STATUS_RETRY
+        assert metatile.error_count == 1
+        assert metatile.error == "TimeoutError: <no message>"
+
+
+@pytest.mark.asyncio
+async def test_delete_one_transient_error_exhausted(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """When all the retry attempts are done the meta tile is reported in error."""
+    _job_id, metatile_0_id, _metatile_1_id = queue
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        metatile.error_count = 2
+        session.commit()
+
+    tile = await anext(tilestore.list())
+    tile.error = "TimeoutError: <no message>"  # type: ignore[assignment]
+    tile.retryable = True
+    tile.retry_attempts = 2
+    await tilestore.delete_one(tile)
+
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        assert metatile.status == _STATUS_ERROR
+        assert metatile.error_count == 2
+
+
+@pytest.mark.asyncio
+async def test_delete_one_not_retryable_error(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """A non transient error is reported in error without retry."""
+    _job_id, metatile_0_id, _metatile_1_id = queue
+
+    tile = await anext(tilestore.list())
+    tile.error = "404: Not Found"  # type: ignore[assignment]
+    tile.retryable = False
+    tile.retry_attempts = 2
+    await tilestore.delete_one(tile)
+
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        assert metatile.status == _STATUS_ERROR
+        assert metatile.error_count == 0
+
+
+@pytest.mark.asyncio
+async def test_list_prefers_created_over_retry(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """The meta tiles to retry are given only when there is no more meta tile to generate."""
+    _job_id, metatile_0_id, _metatile_1_id = queue
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        metatile.status = _STATUS_RETRY
+        metatile.error_count = 1
+        session.commit()
+
+    tile = await anext(tilestore.list())
+    assert tile.tilecoord == TileCoord(1, 0, 0)
+    assert not getattr(tile, "is_retry", False)
+
+    tile = await anext(tilestore.list())
+    assert tile.tilecoord == TileCoord(0, 0, 0)
+    assert tile.is_retry is True
+
+
+@pytest.mark.asyncio
+async def test_maintenance_pending_tile_restarted_as_retry(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """A too long pending meta tile which already failed is restarted on the retry lane."""
+    _job_id, metatile_0_id, metatile_1_id = queue
+
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        metatile.status = _STATUS_PENDING
+        metatile.started_at = datetime.now(tz=UTC) - timedelta(hours=1)
+        metatile.error_count = 1
+        metatile = session.query(Queue).filter(Queue.id == metatile_1_id).one()
+        metatile.status = _STATUS_PENDING
+        metatile.started_at = datetime.now(tz=UTC) - timedelta(hours=1)
+        session.commit()
+
+    await tilestore._maintenance()
+
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        assert metatile.status == _STATUS_RETRY
+        metatile = session.query(Queue).filter(Queue.id == metatile_1_id).one()
+        assert metatile.status == _STATUS_CREATED
+
+
+@pytest.mark.asyncio
+async def test_maintenance_status_not_done_with_retry(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """A job with meta tiles left on the retry lane is not done."""
+    job_id, _metatile_0_id, _metatile_1_id = queue
+
+    tile_1 = await anext(tilestore.list())
+    tile_2 = await anext(tilestore.list())
+
+    await tilestore.delete_one(tile_1)
+    tile_2.error = "TimeoutError: <no message>"  # type: ignore[assignment]
+    tile_2.retryable = True
+    tile_2.retry_attempts = 2
+    await tilestore.delete_one(tile_2)
+
+    tilestore._last_maintenance = None
+    await tilestore._maintenance()
+
+    with SessionMaker() as session:
+        job = session.query(Job).filter(Job.id == job_id).one()
+        assert job.status == _STATUS_STARTED
+
+
+@pytest.mark.asyncio
+async def test_get_status_counts_retry(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """The meta tiles on the retry lane are displayed with their own counter."""
+    job_id, metatile_0_id, _metatile_1_id = queue
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        metatile.status = _STATUS_RETRY
+        metatile.error_count = 1
+        session.commit()
+
+    statuses = await tilestore.get_status(Path("config.yaml"))
+    status = next(entry for entry in statuses if entry[0].id == job_id)
+    zoom_statuses = {entry["zoom"]: entry for entry in status[1]}
+    assert zoom_statuses[0]["retry"] == 1
+
+
+@pytest.mark.asyncio
+async def test_cancel_removes_retry_tiles(
+    queue: tuple[int, int, int],
+    SessionMaker: sessionmaker,
+    tilestore: PostgresqlTileStore,
+):
+    """Cancelling a job also removes the meta tiles waiting for a retry."""
+    job_id, metatile_0_id, _metatile_1_id = queue
+    with SessionMaker() as session:
+        metatile = session.query(Queue).filter(Queue.id == metatile_0_id).one()
+        metatile.status = _STATUS_RETRY
+        metatile.error_count = 1
+        session.commit()
+
+    await tilestore.cancel(job_id, Path("config.yaml"))
+
+    with SessionMaker() as session:
+        assert session.query(Queue).filter(Queue.job_id == job_id).count() == 0

@@ -474,6 +474,30 @@ displays its total duration, from the job creation to its end.
 When retrying a job in error from the admin page, only the meta tiles currently in error are
 requeued. Successfully generated meta tiles are kept as-is and are not regenerated.
 
+Meta tiles that failed with a transient error (a timeout, a connection error or a HTTP status
+429 or 5xx, which generally happen on the heavy tiles) can be requeued automatically, slower than
+the initial generation: they are processed only when there is no more meta tile to generate, and
+with a lower concurrency on their host. It is configured, per host, in the
+[host limit file](https://github.com/camptocamp/tilecloud-chain/blob/master/tilecloud_chain/HOST_LIMIT.md)
+(``TILECLOUD_CHAIN__HOSTS_LIMIT``, default: ``/etc/tilegeneration/hosts_limit.yaml``) with a
+``retry`` section containing the number of ``attempts`` and the ``concurrent`` limit of the retry
+lane (defaulting to the standard ``concurrent`` limit):
+
+.. code:: yaml
+
+    default:
+      concurrent: 2
+    hosts:
+      mapserv.internal:
+        concurrent: 4
+        retry:
+          attempts: 2
+          concurrent: 1
+
+Without a ``retry.attempts`` configuration there is no automatic retry, and a meta tile that
+exhausted its attempts ends in error, as before. This feature is only implemented for the
+PostgreSQL queue.
+
 Note that you should have an external process to clean the old jobs in the database.
 
 Amazon services
