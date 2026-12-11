@@ -1,7 +1,7 @@
 {
   "devDependencies": {
     "commander": "15.1.0",
-    "puppeteer": "25.19.0"
+    "puppeteer": "26.0.0"
   },
   "type": "module"
 }
