@@ -107,7 +107,7 @@ repos:
       - id: copyright
       - id: uv-lock
         additional_dependencies:
-          - uv==0.13.10 # pypi
+          - uv==0.13.12 # pypi
         files: ^\.github/publish/pyproject\.toml$
       - id: poetry2-lock
         additional_dependencies:
