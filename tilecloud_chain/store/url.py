@@ -15,7 +15,7 @@ import jsonschema_validator
 from ruamel.yaml import YAML
 from tilecloud import BoundingPyramid, Tile, TileCoord, TileLayout
 
-from tilecloud_chain import host_limit
+from tilecloud_chain import configuration, host_limit
 from tilecloud_chain.error import ErrorContext, format_error
 from tilecloud_chain.settings import settings
 from tilecloud_chain.store import AsyncTileStore
@@ -59,10 +59,12 @@ class URLTileStore(AsyncTileStore):
         headers: Any | None = None,
         allows_no_contenttype: bool = False,
         bounding_pyramid: BoundingPyramid | None = None,
+        retry: configuration.Retry | None = None,
     ) -> None:
         self._allows_no_contenttype = allows_no_contenttype
         self._tile_layouts = tuple(tile_layouts)
         self._bounding_pyramid = bounding_pyramid
+        self._retry = retry
         self._session = aiohttp.ClientSession(
             timeout=aiohttp.ClientTimeout(
                 total=settings.http.timeout,
@@ -131,22 +133,30 @@ class URLTileStore(AsyncTileStore):
                 self._hosts_retry_semaphore.clear()
         return self._hosts_limit.config
 
-    def _limits(self, hosts_limit: host_limit.HostLimit, hostname: str) -> tuple[int, int, int]:
-        """
-        Get the (concurrent, retry concurrent, retry attempts) limits of the given host.
-
-        The host values fall back on the default ones, the retry concurrent limit on the
-        standard concurrent limit, and the retry attempts on zero (no automatic retry).
-        """
-        host = hosts_limit.get("hosts", {}).get(hostname, {})
-        default = hosts_limit.get("default", {})
-        concurrent = host.get("concurrent", default.get("concurrent", settings.host_concurrent))
-        host_retry = host.get("retry", {})
-        default_retry = default.get("retry", {})
+    @staticmethod
+    def _concurrent_limit(hosts_limit: host_limit.HostLimit, hostname: str) -> int:
+        """Get the limit of concurrent requests on the given host, from the host limit file."""
         return (
-            concurrent,
-            host_retry.get("concurrent", default_retry.get("concurrent", concurrent)),
-            host_retry.get("attempts", default_retry.get("attempts", 0)),
+            hosts_limit.get("hosts", {})
+            .get(hostname, {})
+            .get(
+                "concurrent",
+                hosts_limit.get("default", {}).get("concurrent", settings.host_concurrent),
+            )
+        )
+
+    def _retry_limits(self, hostname: str) -> tuple[int, int]:
+        """
+        Get the (retry attempts, retry concurrent limit) of the given host.
+
+        The host values fall back on the top level ones of the main configuration, the
+        attempts on zero (no automatic retry) and the concurrent limit on one.
+        """
+        retry = self._retry or {}
+        host = retry.get("hosts", {}).get(hostname, {})
+        return (
+            host.get("attempts", retry.get("attempts", 0)),
+            host.get("concurrent", retry.get("concurrent", 1)),
         )
 
     async def _get_semaphore(self, hostname: str) -> asyncio.Semaphore:
@@ -156,8 +166,7 @@ class URLTileStore(AsyncTileStore):
         hosts_limit = await self._get_hosts_limit()
         semaphore = self._hosts_semaphore.get(hostname)
         if semaphore is None:
-            concurrent, _, _ = self._limits(hosts_limit, hostname)
-            semaphore = asyncio.Semaphore(concurrent)
+            semaphore = asyncio.Semaphore(self._concurrent_limit(hosts_limit, hostname))
             self._hosts_semaphore[hostname] = semaphore
         return semaphore
 
@@ -166,12 +175,23 @@ class URLTileStore(AsyncTileStore):
         Get the semaphore which limits the number of concurrent retry requests on the given host.
 
         The retried meta tiles are generally the heavy ones, they are generated with a lower
-        concurrency than the initial generation, to not overload the host.
+        concurrency than the initial generation, to not overload the host. The retry concurrent
+        limit never exceeds the concurrent limit of the host limit configuration.
         """
         hosts_limit = await self._get_hosts_limit()
         semaphore = self._hosts_retry_semaphore.get(hostname)
         if semaphore is None:
-            _, retry_concurrent, _ = self._limits(hosts_limit, hostname)
+            concurrent = self._concurrent_limit(hosts_limit, hostname)
+            _, retry_concurrent = self._retry_limits(hostname)
+            if retry_concurrent > concurrent:
+                _LOGGER.warning(
+                    "The retry concurrent limit of the host %s (%s) exceeds its concurrent limit (%s), %s is used",
+                    hostname,
+                    retry_concurrent,
+                    concurrent,
+                    concurrent,
+                )
+                retry_concurrent = concurrent
             semaphore = asyncio.Semaphore(retry_concurrent)
             self._hosts_retry_semaphore[hostname] = semaphore
         return semaphore
@@ -277,7 +297,7 @@ class URLTileStore(AsyncTileStore):
                         replace(context, duration=time.monotonic() - start),
                     )
                     if result is not None:
-                        await self._set_retry_attempts(result, hostname)
+                        self._set_retry_attempts(result, hostname)
                     return result
             except (aiohttp.ClientError, TimeoutError, RuntimeError) as exception:
                 # aiohttp raises a RuntimeError when the session is closed, and a TimeoutError
@@ -300,12 +320,12 @@ class URLTileStore(AsyncTileStore):
                         hint=_closed_session_hint(exception, self._closed),
                     ),
                 )
-                await self._set_retry_attempts(tile, hostname)
+                self._set_retry_attempts(tile, hostname)
             finally:
                 self._end_request()
         return tile
 
-    async def _set_retry_attempts(self, tile: Tile, hostname: str) -> None:
+    def _set_retry_attempts(self, tile: Tile, hostname: str) -> None:
         """
         Store on the tile the number of retries allowed for its host.
 
@@ -315,8 +335,7 @@ class URLTileStore(AsyncTileStore):
         """
         if not getattr(tile, "retryable", False):
             return
-        hosts_limit = await self._get_hosts_limit()
-        _, _, retry_attempts = self._limits(hosts_limit, hostname)
+        retry_attempts, _ = self._retry_limits(hostname)
         tile.retry_attempts = retry_attempts  # type: ignore[attr-defined]
 
     async def __contains__(self, tile: Tile) -> bool:

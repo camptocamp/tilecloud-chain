@@ -951,6 +951,13 @@ class Generation(TypedDict, total=False):
     default: 1
     """
 
+    retry: "Retry"
+    r"""
+    Retry.
+
+    Configuration of the automatic retry, on the PostgreSQL queue, of the meta tiles that failed with a transient error (timeout, connection error or transient HTTP status, 429 or server error), they are queued again and processed only when there is no more meta tile to generate, with a lower concurrency on their host (main configuration)
+    """
+
 
 
 GithubAccess = Literal['push'] | Literal['pull'] | Literal['admin']
@@ -2667,6 +2674,16 @@ r""" Default value of the field path 'Layer Mapnik resolution' """
 
 
 
+RETRY_ATTEMPTS_DEFAULT = 0
+r""" Default value of the field path 'Retry attempts' """
+
+
+
+RETRY_CONCURRENT_LIMIT_DEFAULT = 1
+r""" Default value of the field path 'Retry concurrent' """
+
+
+
 class Redis(TypedDict, total=False):
     r"""
     Redis.
@@ -2807,6 +2824,66 @@ class Redis(TypedDict, total=False):
     The pending max count: the maximum number of pending tiles get in one pass (if not generating other tiles, every second) (main configuration)
 
     default: 10000
+    """
+
+
+
+class Retry(TypedDict, total=False):
+    r"""
+    Retry.
+
+    Configuration of the automatic retry, on the PostgreSQL queue, of the meta tiles that failed with a transient error (timeout, connection error or transient HTTP status, 429 or server error), they are queued again and processed only when there is no more meta tile to generate, with a lower concurrency on their host (main configuration)
+    """
+
+    attempts: int
+    r"""
+    Retry attempts.
+
+    Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: no automatic retry)
+
+    default: 0
+    """
+
+    concurrent: int
+    r"""
+    Retry concurrent limit.
+
+    Limit of concurrent request, on the same host, for the automatically retried meta tiles, never more than the concurrent limit of the host limit configuration (default: 1)
+
+    default: 1
+    """
+
+    hosts: dict[str, "RetryHost"]
+    r"""
+    Retry hosts.
+
+    The automatic retry configuration by host name, the keys are the host names of the URLs of the layers
+
+    propertyNames:
+      pattern: ^[a-zA-Z0-9_\-~\.]+$
+    """
+
+
+
+class RetryHost(TypedDict, total=False):
+    r"""
+    Retry host.
+
+    Automatic retry configuration of a host
+    """
+
+    attempts: int
+    r"""
+    Retry attempts.
+
+    Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: the top level retry attempts)
+    """
+
+    concurrent: int
+    r"""
+    Retry concurrent limit.
+
+    Limit of concurrent request, on the host, for the automatically retried meta tiles, never more than the concurrent limit of the host limit configuration (default: 1)
     """
 
 

@@ -475,28 +475,29 @@ When retrying a job in error from the admin page, only the meta tiles currently 
 requeued. Successfully generated meta tiles are kept as-is and are not regenerated.
 
 Meta tiles that failed with a transient error (a timeout, a connection error or a HTTP status
-429 or 5xx, which generally happen on the heavy tiles) can be requeued automatically, slower than
-the initial generation: they are processed only when there is no more meta tile to generate, and
-with a lower concurrency on their host. It is configured, per host, in the
-[host limit file](https://github.com/camptocamp/tilecloud-chain/blob/master/tilecloud_chain/HOST_LIMIT.md)
-(``TILECLOUD_CHAIN__HOSTS_LIMIT``, default: ``/etc/tilegeneration/hosts_limit.yaml``) with a
-``retry`` section containing the number of ``attempts`` and the ``concurrent`` limit of the retry
-lane (defaulting to the standard ``concurrent`` limit):
+429 or 5xx, which generally happen on the heavy tiles) can be queued again automatically, slower
+than the initial generation: they are processed only when there is no more meta tile to generate,
+and with a lower concurrency on their host. It is configured in the ``retry`` section of the
+``generation`` section of the main configuration file, with the number of ``attempts`` and the
+``concurrent`` limit of the retry lane, which can be overridden per host name:
 
 .. code:: yaml
 
-    default:
-      concurrent: 2
-    hosts:
-      mapserv.internal:
-        concurrent: 4
-        retry:
-          attempts: 2
-          concurrent: 1
+    generation:
+      retry:
+        attempts: 2
+        concurrent: 1
+        hosts:
+          mapserv.internal:
+            attempts: 3
+            concurrent: 2
 
 Without a ``retry.attempts`` configuration there is no automatic retry, and a meta tile that
-exhausted its attempts ends in error, as before. This feature is only implemented for the
-PostgreSQL queue.
+exhausted its attempts ends in error, as before. The ``concurrent`` limit of the retry lane
+(default: ``1``) can never exceed the ``concurrent`` limit of the host from the
+[host limit file](https://github.com/camptocamp/tilecloud-chain/blob/master/tilecloud_chain/HOST_LIMIT.md),
+it is capped to it with a warning in the logs when configured higher. This feature is only
+implemented for the PostgreSQL queue.
 
 Note that you should have an external process to clean the old jobs in the database.
 

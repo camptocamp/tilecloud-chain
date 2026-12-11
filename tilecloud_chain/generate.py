@@ -568,9 +568,11 @@ class TilestoreGetter:
             )
             if params.get("VERSION", "").startswith("1.3"):
                 tile_layout.params["CRS"] = tile_layout.params.pop("SRS")
+            main_config = await self.gene._gene.get_main_config()  # noqa: SLF001
             url_tile_store = URLTileStore(
                 tile_layouts=(tile_layout,),
                 headers=layer["headers"],
+                retry=main_config.config.get("generation", {}).get("retry"),
             )
             return TimedTileStoreWrapper(url_tile_store, "wms")
         if layer["type"] == "mapnik":
