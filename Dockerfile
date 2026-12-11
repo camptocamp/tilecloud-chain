@@ -71,7 +71,10 @@ ENV POETRY_DYNAMIC_VERSIONING_BYPASS=dev
 RUN --mount=type=cache,target=/root/.cache \
     POETRY_DYNAMIC_VERSIONING_BYPASS=${VERSION} python3 -m pip install --disable-pip-version-check --no-deps --editable=. \
     && mv docker/run /usr/bin/ \
-    && python3 -m compileall -q /app/tilecloud_chain
+    && python3 -m compileall -q /app/tilecloud_chain \
+    && install --directory --owner=www-data --group=www-data /var/sig/tiles
+
+USER www-data
 
 CMD ["uvicorn", "tilecloud_chain.main:app", "--host=0.0.0.0", "--port=8080", "--log-config=/app/logging.yaml"]
 
