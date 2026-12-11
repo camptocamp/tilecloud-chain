@@ -1036,3 +1036,16 @@ The test page is served with a Content-Security-Policy that only allows images f
 If the page must load images from external servers (for example images referenced by GetFeatureInfo HTML
 responses), add their URLs, comma separated, to the ``TILECLOUD_CHAIN__SECURITY__ADMIN_TEST_IMG_SRC``
 environment variable; they are added to the ``img-src`` directive of the test page CSP.
+
+Docker image
+------------
+
+The Docker image runs as ``www-data`` (uid/gid ``33``), not as ``root``:
+
+- The mounted volumes and the filesystem cache folders must be writable by uid ``33``, e.g. with
+  ``fsGroup: 33`` in the Kubernetes pod security context, or by setting the ownership of the host
+  folder before mounting it.
+- The ``/var/sig/tiles`` folder used by the example configurations is created in the image with the
+  correct ownership.
+- The ``run`` helper (``/usr/bin/run``, used to run a command with a specific user and umask) still
+  requires root, run it with ``--user=root``.
