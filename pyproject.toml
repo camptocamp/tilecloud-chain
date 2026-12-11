@@ -24,7 +24,7 @@ version = "0.0.0"
 # Minimal version should also be set in the jsonschema-gentypes.yaml file
 python = ">=3.12,<3.15"
 c2casgiutils = { version = "0.15.0", extras = ["all"] }
-fastapi = {extras = ["standard"], version = "0.165.0"}
+fastapi = {extras = ["standard"], version = "0.165.1"}
 python-dateutil = "2.9.0.post0"
 tilecloud = { version = "1.14.0", extras = ["azure", "aws", "redis", "wsgi"] }
 Jinja2 = "3.1.6"
@@ -42,9 +42,9 @@ aiobotocore = "3.10.0"
 sqlalchemy = { version = "2.1.9", extras = ["asyncio"] }
 anyio = "4.16.0"
 asyncpg = "0.32.0"
-html-sanitizer = "2.7.0"
-pydantic-settings = "2.16.3"
-mapnik = "4.3.2"
+html-sanitizer = "2.8.0"
+pydantic-settings = "2.16.4"
+mapnik = "4.4.0"
 prometheus-fastapi-instrumentator = "8.1.0"
 
 [tool.poetry.group.dev.dependencies]
@@ -54,12 +54,12 @@ prospector-profile-utils = "1.27.0"
 c2cwsgiutils = { version = "6.2.1", extras = ["test_images"] }
 scikit-image = { version = "0.26.0" }
 pytest = "9.2.0"
-testfixtures = "12.4.0"
-coverage = "7.17.5"
+testfixtures = "12.5.0"
+coverage = "7.18.0"
 types-redis = "4.6.0.20241004"
 types-requests = "2.33.0.20261030"
 pytest-asyncio = "1.5.0"
-pytest-check = "3.1.0"
+pytest-check = "3.2.0"
 types-pyyaml = "6.0.12.20261122"
 ruff = "0.17.6"
 pylint = "4.1.4"
