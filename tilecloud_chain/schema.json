@@ -1003,6 +1003,55 @@
           "description": "Number of process used to generate the tiles (main configuration)",
           "type": "integer",
           "default": 1
+        },
+        "retry": {
+          "title": "Retry",
+          "description": "Configuration of the automatic retry, on the PostgreSQL queue, of the meta tiles that failed with a transient error (timeout, connection error or transient HTTP status, 429 or server error), they are queued again and processed only when there is no more meta tile to generate, with a lower concurrency on their host (main configuration)",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "attempts": {
+              "title": "Retry attempts",
+              "description": "Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: no automatic retry)",
+              "type": "integer",
+              "default": 0
+            },
+            "concurrent": {
+              "title": "Retry concurrent limit",
+              "description": "Limit of concurrent request, on the same host, for the automatically retried meta tiles, never more than the concurrent limit of the host limit configuration (default: 1)",
+              "type": "integer",
+              "default": 1
+            },
+            "hosts": {
+              "title": "Retry hosts",
+              "description": "The automatic retry configuration by host name, the keys are the host names of the URLs of the layers",
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[a-zA-Z0-9_\\-~\\.]+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/definitions/generation_retry_host"
+              }
+            }
+          }
+        }
+      }
+    },
+    "generation_retry_host": {
+      "title": "Retry host",
+      "description": "Automatic retry configuration of a host",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "title": "Retry attempts",
+          "description": "Number of times a meta tile that failed with a transient error is queued again before being reported in error (default: the top level retry attempts)",
+          "type": "integer"
+        },
+        "concurrent": {
+          "title": "Retry concurrent limit",
+          "description": "Limit of concurrent request, on the host, for the automatically retried meta tiles, never more than the concurrent limit of the host limit configuration (default: 1)",
+          "type": "integer"
         }
       }
     },

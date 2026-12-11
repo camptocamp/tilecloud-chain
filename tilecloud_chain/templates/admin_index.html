@@ -253,6 +253,17 @@
               <span class="text-primary-emphasis">{{ s['pending'] }} meta tiles being generated</span>
               {% endif %}
               <!---->
+              {% if 'retry' in s %}
+              <!---->
+              {% if comma %}
+              <!---->
+              ,
+              <!---->
+              {% endif %}
+              {% set comma = true %}
+              <span class="text-warning-emphasis">{{ s['retry'] }} meta tiles to retry</span>
+              {% endif %}
+              <!---->
               {% if 'error' in s %}
               <!---->
               {% if comma %}

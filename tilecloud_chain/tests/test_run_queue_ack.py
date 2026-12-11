@@ -109,3 +109,57 @@ async def test_no_ack_on_drop_without_queue_store() -> None:
     metatile.postgresql_id = 42
 
     assert await run(metatile) is None
+
+
+@pytest.mark.asyncio
+async def test_transient_error_propagated_to_metatile() -> None:
+    """The retry flags of the first failing child tile are propagated to the meta tile."""
+    queue_store = _RecordingQueueStore()
+
+    async def fail(tile: Tile) -> Tile:
+        tile.error = "TimeoutError: <no message>"
+        tile.retryable = True
+        tile.retry_attempts = 2
+        return tile
+
+    run = Run(cast("TileGeneration", _DummyGeneration(queue_store)), [fail])
+    run.max_consecutive_errors = None
+
+    metatile = Tile(TileCoord(2, 2, 1))
+    metatile.postgresql_id = 42
+    metatile.elapsed_togenerate = 1
+
+    child_tile = Tile(TileCoord(2, 2, 1), metadata={"layer": "osm-wmts", "host": "localhost"})
+    child_tile.metatile = metatile
+
+    assert await run(child_tile) is child_tile
+    assert metatile.error == "TimeoutError: <no message>"
+    assert metatile.retryable is True
+    assert metatile.retry_attempts == 2
+    assert metatile.elapsed_togenerate == 0
+    assert queue_store.deleted == [metatile]
+
+
+@pytest.mark.asyncio
+async def test_non_transient_error_not_propagated_to_metatile() -> None:
+    """A non transient error leaves the meta tile without the retry flags."""
+    queue_store = _RecordingQueueStore()
+
+    async def fail(tile: Tile) -> Tile:
+        tile.error = "404: Not Found"
+        return tile
+
+    run = Run(cast("TileGeneration", _DummyGeneration(queue_store)), [fail])
+    run.max_consecutive_errors = None
+
+    metatile = Tile(TileCoord(2, 2, 1))
+    metatile.postgresql_id = 42
+    metatile.elapsed_togenerate = 1
+
+    child_tile = Tile(TileCoord(2, 2, 1), metadata={"layer": "osm-wmts", "host": "localhost"})
+    child_tile.metatile = metatile
+
+    assert await run(child_tile) is child_tile
+    assert metatile.error == "404: Not Found"
+    assert not getattr(metatile, "retryable", False)
+    assert queue_store.deleted == [metatile]

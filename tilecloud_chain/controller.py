@@ -422,12 +422,14 @@ async def get_status(gene: TileGeneration) -> list[str]:
         for job, status_by_zoom, errors, eta, duration in jobs_status:
             nb_generate = sum(data.get("generate", 0) for data in status_by_zoom)
             nb_pending = sum(data.get("pending", 0) for data in status_by_zoom)
+            nb_retry = sum(data.get("retry", 0) for data in status_by_zoom)
             nb_error = sum(data.get("error", 0) for data in status_by_zoom)
             lines.extend(
                 [
                     f"Job {job.id} ({job.name}) [{job.status}]",
                     f"  To generate: {nb_generate}",
                     f"  Pending: {nb_pending}",
+                    f"  To retry: {nb_retry}",
                     f"  In error: {nb_error}",
                     f"  ETA: {eta or '-'}",
                     f"  Duration: {duration or '-'}",

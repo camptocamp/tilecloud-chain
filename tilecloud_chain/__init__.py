@@ -364,6 +364,10 @@ class Run:
                 metatile: Tile = tile.metatile
                 if not metatile.error:
                     metatile.error = tile.error
+                    # the first error decides whether the meta tile will be retried
+                    if getattr(tile, "retryable", False):
+                        metatile.retryable = True  # type: ignore[attr-defined]
+                        metatile.retry_attempts = getattr(tile, "retry_attempts", 0)  # type: ignore[attr-defined]
                 metatile.elapsed_togenerate -= 1  # type: ignore[attr-defined]
                 if metatile.elapsed_togenerate == 0:  # type: ignore[attr-defined]
                     await self.gene.queue_store.delete_one(metatile)
