@@ -1,7 +1,7 @@
 # Copyright (c) 2026 by Camptocamp
 """Tests for the SHA-1 (deprecated) and SHA-256 empty tile detection hashes."""
 
-from hashlib import sha1, sha256
+from hashlib import sha256
 from io import StringIO
 from unittest.mock import patch
 
@@ -11,6 +11,8 @@ from tilecloud import Tile, TileCoord
 from tilecloud_chain import HashDropper, HashLogger, InvalidHashDropperConfigurationError
 
 _DATA = b"image"
+# The deprecated SHA-1 digest of _DATA, used as a literal to not call SHA-1 in this file
+_SHA1_DATA = "0e76292794888d4f1fa75fb3aff4ca27c58f56a6"
 
 
 @pytest.mark.asyncio
@@ -35,8 +37,9 @@ async def test_sha256_hash_dropper_other_digest() -> None:
 @pytest.mark.asyncio
 async def test_sha1_hash_dropper_still_supported() -> None:
     """A 40-character SHA-1 digest is still accepted, it is deprecated but not removed."""
-    dropper = HashDropper(len(_DATA), sha1(_DATA).hexdigest())  # noqa: S324
+    dropper = HashDropper(len(_DATA), _SHA1_DATA)
     assert await dropper(Tile(TileCoord(0, 0, 0), data=_DATA)) is None
+    assert await dropper(Tile(TileCoord(0, 0, 0), data=b"other image")) is not None
 
 
 @pytest.mark.asyncio
