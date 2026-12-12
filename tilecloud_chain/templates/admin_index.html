@@ -393,8 +393,9 @@
         const alert = document.createElement('div');
         alert.className = classes;
         alert.setAttribute('role', 'alert');
+        // The server separates the messages with "<br />", everything else is rendered as plain text
         String(content)
-          .split('\n')
+          .split('<br />')
           .forEach((part, index) => {
             if (index) {
               alert.appendChild(document.createElement('br'));
