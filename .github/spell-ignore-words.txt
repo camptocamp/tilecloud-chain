@@ -1,4 +1,6 @@
 ro
+SHA-256
+SHA-1
 backend
 center
 Gio

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- Support SHA-256 hashes in the `empty_tile_detection` and `empty_metatile_detection` configuration, in addition to the deprecated SHA-1 hashes, which are still accepted to not break the existing configurations. `generate-tiles --get-hash` now outputs the SHA-256 digest as `hash`.
+
 ## 2.0.4
 
 - Run the Docker image as `www-data` (uid/gid `33`) instead of `root`: the mounted volumes and the filesystem cache folders must be writable by uid `33` (e.g. with `fsGroup: 33` on Kubernetes). The `/var/sig/tiles` folder used by the example configurations is created in the image with the correct ownership. The `run` helper still requires root, run it with `--user=root`.

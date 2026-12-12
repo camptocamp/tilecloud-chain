@@ -1294,7 +1294,9 @@ class LayerEmptyMetaTileDetection(TypedDict, total=False):
     r"""
     Hash.
 
-    The meta-tile hash
+    The meta-tile hash, a hexadecimal SHA-256 (64 characters) or SHA-1 (40 characters, deprecated) digest
+
+    pattern: ^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$
 
     Required property
     """
@@ -1321,7 +1323,9 @@ class LayerEmptyTileDetection(TypedDict, total=False):
     r"""
     Hash.
 
-    The tile hash
+    The tile hash, a hexadecimal SHA-256 (64 characters) or SHA-1 (40 characters, deprecated) digest
+
+    pattern: ^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$
 
     Required property
     """
