@@ -390,17 +390,20 @@
     ></script>
     <script nonce="{{ nonce }}">
       const showResult = (classes, text) => {
-        const $alert = $('<div>').addClass(classes).attr('role', 'alert');
+        const alert = document.createElement('div');
+        alert.className = classes;
+        alert.setAttribute('role', 'alert');
         // The server separates the messages with "<br />", everything else is rendered as plain text
         String(text)
           .split('<br />')
           .forEach((part, index) => {
             if (index) {
-              $alert.append($('<br>'));
+              alert.appendChild(document.createElement('br'));
             }
-            $alert.append(document.createTextNode(part));
+            alert.appendChild(document.createTextNode(part));
           });
-        $('#result').empty().append($alert);
+        const result = document.getElementById('result');
+        result.replaceChildren(alert);
       };
       $(document).ready(function () {
         $('.command').click((handler) => {
