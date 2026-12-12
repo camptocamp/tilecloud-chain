@@ -389,6 +389,19 @@
       referrerpolicy="no-referrer"
     ></script>
     <script nonce="{{ nonce }}">
+      const showResult = (classes, text) => {
+        const $alert = $('<div>').addClass(classes).attr('role', 'alert');
+        // The server separates the messages with "<br />", everything else is rendered as plain text
+        String(text)
+          .split('<br />')
+          .forEach((part, index) => {
+            if (index) {
+              $alert.append($('<br>'));
+            }
+            $alert.append(document.createTextNode(part));
+          });
+        $('#result').empty().append($alert);
+      };
       $(document).ready(function () {
         $('.command').click((handler) => {
           $('#name').val(handler.target.dataset.name);
@@ -407,18 +420,18 @@
             })
             .then((data) => {
               if (data.error) {
-                $('#result').html(`<p class="alert alert-danger" role="alert">${data.out}</p>`);
+                showResult('alert alert-danger', data.out);
               } else {
                 if (data['out']) {
-                  $('#result').html(`<p class="alert alert-success" role="alert">${data.out}</p>`);
+                  showResult('alert alert-success', data.out);
                 } else {
-                  $('#result').html(`<p class="alert alert-success" role="alert">Success</p>`);
+                  showResult('alert alert-success', 'Success');
                 }
               }
             })
             .catch((error) => {
               console.error(error);
-              $('#result').html(`<div class="alert alert-danger" role="alert">${error}</div>`);
+              showResult('alert alert-danger', error);
             });
         });
         $('#command-postgresql').submit((event) => {
@@ -433,7 +446,7 @@
             })
             .catch((error) => {
               console.error(error);
-              $('#result').html(`<div class="alert alert-danger" role="alert">${error}</div>`);
+              showResult('alert alert-danger', error);
             });
         });
         $('.cancel').click((event) => {
