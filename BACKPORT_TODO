@@ -1,0 +1,20 @@
+Backport of #4225 to 1.22
+
+Error on cherry-picking: 67276b1c7b01d946d3f7c346498f94fba3735370
+
+To continue do:
+```bash
+git fetch && \
+  git checkout ghci/backport/4225-to-1.22 && \
+  git reset --hard HEAD^ && \
+  git cherry-pick 67276b1c7b01d946d3f7c346498f94fba3735370
+```
+Resolve the conflict, then:
+```bash
+git add <file> && \
+  git cherry-pick --continue
+```
+When all the conflicts are resolved, push the branch:
+```bash
+git push origin HEAD:refs/heads/ghci/backport/4225-to-1.22 --force-with-lease
+```
