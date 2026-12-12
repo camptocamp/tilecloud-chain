@@ -224,10 +224,9 @@ health_checks.FACTORY.add(health_checks.Redis(tags=["redis", "all"]))
 @app.get(f"{route_prefix}c2c")
 async def redirect_c2c(request: Request) -> RedirectResponse:
     """Redirect to the mounted c2c app canonical path."""
-    url = request.url
-    redirect_url = url.path + "/"
-    if url.query:
-        redirect_url += f"?{url.query}"
+    redirect_url = f"{route_prefix}c2c/"
+    if request.url.query:
+        redirect_url += f"?{request.url.query}"
     return RedirectResponse(url=redirect_url, status_code=307)
 
 
