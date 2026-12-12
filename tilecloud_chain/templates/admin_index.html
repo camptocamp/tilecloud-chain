@@ -59,12 +59,26 @@
       referrerpolicy="no-referrer"
     ></script>
     <script>
+      const showResult = (classes, content) => {
+        const alert = document.createElement('div');
+        alert.className = classes;
+        alert.setAttribute('role', 'alert');
+        String(content)
+          .split('\n')
+          .forEach((part, index) => {
+            if (index) {
+              alert.appendChild(document.createElement('br'));
+            }
+            alert.appendChild(document.createTextNode(part));
+          });
+        document.getElementById('result').replaceChildren(alert);
+      };
       $(document).ready(function () {
         $('.command').click((handler) => {
           $('#command').val(handler.target.dataset.role);
         });
         $('#command-form').submit((event) => {
-          $('#result').html('');
+          document.getElementById('result').replaceChildren();
           event.preventDefault();
 
           fetch('${run_url}', {
@@ -76,28 +90,25 @@
             })
             .then((data) => {
               if (data.error) {
-                $('#result').html(
-                  `<p class="alert alert-danger" role="alert">${'$'}{data.error.replaceAll('\n', '<br/>')}</p>`
-                );
+                showResult('alert alert-danger', data.error);
               } else {
                 if (data.returncode == 0) {
                   if (data['stdout'] || data['stderr']) {
-                    $('#result').html(
-                      `<p class="alert alert-success" role="alert">${'$'}{data.stdout.replaceAll('\n', '<br/>')}${'$'}{data.stderr.replaceAll('\n', '<br/>')}</p>`
-                    );
+                    showResult('alert alert-success', data.stdout + '\n' + data.stderr);
                   } else {
-                    $('#result').html(`<p class="alert alert-success" role="alert">Success</p>`);
+                    showResult('alert alert-success', 'Success');
                   }
                 } else {
-                  $('#result').html(
-                    `<p class="alert alert-danger" role="alert">Return code: ${'$'}{data.returncode}<br/>${'$'}{data.stdout.replaceAll('\n', '<br/>')}<br/>${'$'}{data.stderr.replaceAll('\n', '<br/>')}</p>`
+                  showResult(
+                    'alert alert-danger',
+                    'Return code: ' + data.returncode + '\n' + data.stdout + '\n' + data.stderr
                   );
                 }
               }
             })
             .catch((error) => {
               console.error(error);
-              $('#result').html(`<div class="alert alert-danger" role="alert">${'$'}{error}</div>`);
+              showResult('alert alert-danger', error);
             });
         });
       });
