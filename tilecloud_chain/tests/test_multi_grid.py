@@ -156,12 +156,10 @@ Size per tile: [0-9]{3} o
       empty_metatile_detection:
           size: 2367
           hash: 4969b58a1b0895fca393e36f8a9b5a86562d236dccb936df7d4082012485123b
-          sha1-hash: 645d394d3f0805f111ab2902dea3f3749c96cd7c
   Tile: 4/0/0 config_file=tilegeneration/test-multi-grid.yaml dimension_DATE=2012 grid=swissgrid_21781 host=localhost layer=all
       empty_tile_detection:
           size: 334
           hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
-          sha1-hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
   """,
         )
 

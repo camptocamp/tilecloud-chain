@@ -2757,8 +2757,7 @@ class HashLogger:
             f"""Tile: {tile.tilecoord} {tile.formated_metadata}
     {self.block}:
         size: {len(tile.data)}
-        hash: {sha256(tile.data).hexdigest()}
-        sha1-hash: {sha1(tile.data).hexdigest()}""",  # noqa: S324
+        hash: {sha256(tile.data).hexdigest()}""",
             file=self.out,
         )
         return tile

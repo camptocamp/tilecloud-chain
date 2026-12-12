@@ -49,7 +49,7 @@ async def test_invalid_hash_dropper(hash_code: str) -> None:
 
 @pytest.mark.asyncio
 async def test_hash_logger_displays_both_hashes() -> None:
-    """The hash logger displays the SHA-256 hash as `hash` and the SHA-1 as `sha1-hash`."""
+    """The hash logger displays the SHA-256 hash, the recommended one."""
 
     class ImageStub:
         def convert(self, mode: str) -> "ImageStub":
@@ -67,4 +67,4 @@ async def test_hash_logger_displays_both_hashes() -> None:
 
     value = out.getvalue()
     assert f"hash: {sha256(_DATA).hexdigest()}" in value
-    assert f"sha1-hash: {sha1(_DATA).hexdigest()}" in value  # noqa: S324
+    assert "sha1-hash" not in value
