@@ -157,7 +157,6 @@ async def async_main() -> None:
                     "geom": geom.wkt,
                 },
             )
-
         elif options.srid != 3857:
             cursor.execute(
                 psycopg2.sql.SQL(
@@ -179,10 +178,8 @@ async def async_main() -> None:
                 ),
                 {
                     "geom": geom.wkt,
-                    "srid": options.srid,
                 },
             )
-
         connection.commit()
         cursor.close()
         connection.close()
