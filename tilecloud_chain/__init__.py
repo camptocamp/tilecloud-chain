@@ -28,7 +28,7 @@ from collections.abc import (
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from fractions import Fraction
-from hashlib import sha1
+from hashlib import sha1, sha256
 from io import BytesIO
 from itertools import product
 from math import ceil, sqrt
@@ -704,10 +704,11 @@ class MissingErrorFileError(Exception):
 class InvalidHashDropperConfigurationError(ValueError):
     """Raised when HashDropper configuration is invalid."""
 
-    def __init__(self, sha1code: str) -> None:
+    def __init__(self, hash_code: str) -> None:
         super().__init__(
-            "Invalid configuration for HashDropper.sha1code: "
-            f"expected a 40-character hexadecimal SHA-1 digest, got {sha1code!r}",
+            "Invalid configuration for the empty tile detection hash: "
+            f"expected a hexadecimal SHA-1 digest (40 characters, deprecated) "
+            f"or SHA-256 digest (64 characters), got {hash_code!r}",
         )
 
 
@@ -2592,16 +2593,22 @@ class HashDropper:
     def __init__(
         self,
         size: int,
-        sha1code: str,
+        hash_code: str,
         store: AsyncTileStore | None = None,
         queue_store: AsyncTileStore | None = None,
         count: Count | None = None,
     ) -> None:
         self.size = size
-        self.sha1code = sha1code
-        if len(sha1code) != 40 or re.fullmatch(r"[0-9a-fA-F]{40}", sha1code) is None:
-            raise InvalidHashDropperConfigurationError(sha1code)
-        self.sha1digest = bytes.fromhex(sha1code)
+        self.hash_code = hash_code
+        if re.fullmatch(r"[0-9a-fA-F]{40}", hash_code) is not None:
+            # SHA-1 is deprecated but still accepted to not break the existing configurations,
+            # it is progressively replaced by SHA-256
+            self.algorithm: Literal["sha1", "sha256"] = "sha1"
+        elif re.fullmatch(r"[0-9a-fA-F]{64}", hash_code) is not None:
+            self.algorithm = "sha256"
+        else:
+            raise InvalidHashDropperConfigurationError(hash_code)
+        self.hash_digest = bytes.fromhex(hash_code)
         self.store = store
         self.queue_store = queue_store
         self.count = count
@@ -2611,7 +2618,10 @@ class HashDropper:
         assert tile.data
         if len(tile.data) != self.size:
             return tile
-        if sha1(tile.data).digest() != self.sha1digest:  # noqa: S324
+        digest = (
+            sha1(tile.data).digest() if self.algorithm == "sha1" else sha256(tile.data).digest()  # noqa: S324
+        )
+        if digest != self.hash_digest:
             return tile
         if self.store is not None:
             if tile.tilecoord.n != 1:
@@ -2747,7 +2757,7 @@ class HashLogger:
             f"""Tile: {tile.tilecoord} {tile.formated_metadata}
     {self.block}:
         size: {len(tile.data)}
-        hash: {sha1(tile.data).hexdigest()}""",  # noqa: S324
+        hash: {sha256(tile.data).hexdigest()}""",
             file=self.out,
         )
         return tile

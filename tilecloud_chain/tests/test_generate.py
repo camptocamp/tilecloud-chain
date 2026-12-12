@@ -833,11 +833,11 @@ class TestGenerate(CompareCase):
                     expected="""Tile: 4/0/0:+8/+8 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=point
             empty_metatile_detection:
                 size: 20743
-                hash: 01062bb3b25dcead792d7824f9a7045f0dd92992
+                hash: 192340691d5301ad17bb3c88dc7ebb60b44fc7342e2c0f97846426a6fe7fa664
         Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=point
             empty_tile_detection:
                 size: 334
-                hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
+                hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
     """,
                 )
 
@@ -971,11 +971,11 @@ class TestGenerate(CompareCase):
                     expected="""Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=mapnik
     empty_metatile_detection:
         size: 334
-        hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
+        hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
 Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=mapnik
     empty_tile_detection:
         size: 334
-        hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
+        hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
 """,
                 )
                 log_capture.check()
@@ -991,11 +991,11 @@ Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissg
                     expected="""Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=all
     empty_metatile_detection:
         size: 334
-        hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
+        hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
     Tile: 4/0/0 config_file=tilegeneration/test.yaml dimension_DATE=2012 grid=swissgrid_5 host=localhost layer=all
     empty_tile_detection:
         size: 334
-        hash: dd6cb45962bccb3ad2450ab07011ef88f766eda8
+        hash: 3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163
     """,
                 )
                 log_capture.check()

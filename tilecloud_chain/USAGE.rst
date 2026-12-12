@@ -167,6 +167,10 @@ To easily generate this configuration we can use the following command:
 Where ``<z/x/y>`` should refer to an empty tile/metatile. Generally it's a good idea to use z as the maximum
 zoom, x and y as 0.
 
+The ``hash`` lines displayed by this command contain SHA-256 digests (64 characters). SHA-1 digests
+(40 characters) are still accepted in the configuration to not break the existing ones, but they are
+deprecated and should be replaced by the SHA-256 digests of this command.
+
 The source server should return a uniform empty image for the given tile/metatile. If it returns no content
 at all (HTTP ``204``), the tile is dropped, no hash can be computed and an error message is printed instead.
 An HTTP ``404`` is treated as a source error (missing map, layer or OGC server) and reported as a tile error.
