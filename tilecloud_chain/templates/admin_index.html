@@ -378,13 +378,27 @@
       referrerpolicy="no-referrer"
     ></script>
     <script nonce="{{ nonce }}">
+      const showResult = (classes, content) => {
+        const alert = document.createElement('div');
+        alert.className = classes;
+        alert.setAttribute('role', 'alert');
+        String(content)
+          .split('\n')
+          .forEach((part, index) => {
+            if (index) {
+              alert.appendChild(document.createElement('br'));
+            }
+            alert.appendChild(document.createTextNode(part));
+          });
+        document.getElementById('result')?.replaceChildren(alert);
+      };
       $(document).ready(function () {
         $('.command').click((handler) => {
           $('#name').val(handler.target.dataset.name);
           $('#command').val(handler.target.dataset.role);
         });
         $('#command-form').submit((event) => {
-          $('#result').html('');
+          document.getElementById('result').replaceChildren();
           event.preventDefault();
 
           fetch('{{ url_for("admin_run") }}', {
@@ -396,18 +410,18 @@
             })
             .then((data) => {
               if (data.error) {
-                $('#result').html(`<p class="alert alert-danger" role="alert">${data.out}</p>`);
+                showResult('alert alert-danger', data.out);
               } else {
                 if (data['out']) {
-                  $('#result').html(`<p class="alert alert-success" role="alert">${data.out}</p>`);
+                  showResult('alert alert-success', data.out);
                 } else {
-                  $('#result').html(`<p class="alert alert-success" role="alert">Success</p>`);
+                  showResult('alert alert-success', 'Success');
                 }
               }
             })
             .catch((error) => {
               console.error(error);
-              $('#result').html(`<div class="alert alert-danger" role="alert">${error}</div>`);
+              showResult('alert alert-danger', error);
             });
         });
         $('#command-postgresql').submit((event) => {
@@ -422,7 +436,7 @@
             })
             .catch((error) => {
               console.error(error);
-              $('#result').html(`<div class="alert alert-danger" role="alert">${error}</div>`);
+              showResult('alert alert-danger', error);
             });
         });
         $('.cancel').click((event) => {
