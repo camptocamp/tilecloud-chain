@@ -18,4 +18,10 @@ ignore:
     - '*':
         reason: not compatible with used Python version
         created: 2026-12-04T15:55:54.000Z
+# individual Snyk Code findings cannot be ignored in the policy file (the ignore block accepts
+# only Open Source / Container / IaC IDs), so the CLI tool for which every finding comes from
+# its own command line arguments is excluded from the Snyk Code scan
+exclude:
+  code:
+    - tilecloud_chain/expiretiles.py
 patch: {}
