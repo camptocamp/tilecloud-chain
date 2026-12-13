@@ -1,0 +1,24 @@
+# Ignore the findings of the Trivy pull request scan
+# (`Audit (Snyk/dpkg/Renovate/Trivy) - pull_request - trivy-pull-request`), which scans the
+# repository with the `secret` and `misconfig` scanners and the Dockerfile with the config
+# scanner, on the HIGH and CRITICAL severities.
+#
+# Keep the entries as targeted as possible: the `id` of the misconfiguration rule, narrowed
+# with `namespace`, `qualifier` and a commented `reason`, and an `until` expiry date when the
+# exception is temporary.
+#
+# The findings of the Snyk Code scan (the `snyk-code-pull-request` check of the same audit) are
+# not reported by Trivy and cannot be ignored in this file. They are accepted design decisions,
+# to ignore on the Snyk organization side, listed here as the single reference:
+# - python/TooPermissiveCors (`main.py`): the tiles, the KVP endpoint and the static files are
+#   public read-only GET resources, served without credentials, by design for a tile server.
+# - python/CommandInjection (`views/admin.py`): the run endpoint requires the admin role, the
+#   command is split with `shlex`, refused on shell metacharacters, and both the command name
+#   and its arguments are validated against configured allow lists, then executed without a shell.
+# - python/Ssrf (`expiretiles.py`): command line tool importing an expire file to a database,
+#   the connection string comes from the arguments of the operator running it.
+
+version: 1
+# No finding on this branch: the image runs as the `www-data` user since the 2.1 release.
+# The stabilization branches still run as root on purpose and ignore the rule in their own
+# file (`DS-0002` on 1.17 and on 2.0), do not backport this file without adding it there.
