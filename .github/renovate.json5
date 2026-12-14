@@ -14,7 +14,7 @@
     'github>camptocamp/gs-renovate-config-preset:own.json5#1.15.0',
     'github>camptocamp/gs-renovate-config-preset:security.json5#1.15.0',
   ],
-  baseBranchPatterns: ['master', '1.17', '1.21', '1.22', '2.0'],
+  baseBranchPatterns: ['master', '1.17', '1.21', '1.22', '2.0', '2.1'],
   customManagers: [
     /** Manage unpkg */
     {
