@@ -118,5 +118,17 @@
       matchBaseBranches: ['1.17'],
       enabled: false,
     },
+    /**
+     * Disable ujson update on version 1.17, the Docker image runs on Python 3.8 and
+     * the releases fixing the CVEs (5.12.0+) require Python >= 3.10, which poetry cannot
+     * install, so the lock file cannot be updated and 'poetry export' drops ujson from
+     * the requirements, which fails the tests with 'ModuleNotFoundError: No module named
+     * ujson'. See https://github.com/camptocamp/tilecloud-chain/pull/4233
+     */
+    {
+      matchDepNames: ['ujson'],
+      matchBaseBranches: ['1.17'],
+      enabled: false,
+    },
   ],
 }
