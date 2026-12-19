@@ -138,15 +138,16 @@
    * so the rule must be repeated inside vulnerabilityAlerts.force.packageRules
    * (applied after the forced vulnerability rule), see
    * https://github.com/camptocamp/tilecloud-chain/pull/4252.
-   * Scoped on the locked version instead of matchBaseBranches to not break
-   * strict validation: ujson 5.4.0 is only used on the 1.17 branch.
+   * The baseBranchPatterns duplicate is required for the strict
+   * renovate-config-validator to allow matchBaseBranches in the nested rules.
    */
   vulnerabilityAlerts: {
     force: {
+      baseBranchPatterns: ['master', '1.17', '1.21', '1.22', '2.0', '2.1'],
       packageRules: [
         {
           matchDepNames: ['ujson'],
-          matchCurrentVersion: '/^5\\.4\\./',
+          matchBaseBranches: ['1.17'],
           enabled: false,
         },
       ],
