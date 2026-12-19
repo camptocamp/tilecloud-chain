@@ -131,4 +131,25 @@
       enabled: false,
     },
   ],
+  /**
+   * The enabled=false ujson rule above is not enough: updates raised from
+   * vulnerability alerts are applied with force.enabled which overrides plain
+   * packageRules, see https://github.com/renovatebot/renovate/discussions/42760,
+   * so the rule must be repeated inside vulnerabilityAlerts.force.packageRules
+   * (applied after the forced vulnerability rule), see
+   * https://github.com/camptocamp/tilecloud-chain/pull/4252.
+   * Scoped on the locked version instead of matchBaseBranches to not break
+   * strict validation: ujson 5.4.0 is only used on the 1.17 branch.
+   */
+  vulnerabilityAlerts: {
+    force: {
+      packageRules: [
+        {
+          matchDepNames: ['ujson'],
+          matchCurrentVersion: '/^5\\.4\\./',
+          enabled: false,
+        },
+      ],
+    },
+  },
 }
