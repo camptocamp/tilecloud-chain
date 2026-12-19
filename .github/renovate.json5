@@ -138,12 +138,14 @@
    * so the rule must be repeated inside vulnerabilityAlerts.force.packageRules
    * (applied after the forced vulnerability rule), see
    * https://github.com/camptocamp/tilecloud-chain/pull/4252.
-   * The baseBranchPatterns duplicate is required for the strict
-   * renovate-config-validator to allow matchBaseBranches in the nested rules.
+   * The nested baseBranchPatterns has no effect at runtime: it must just be
+   * non-empty to let the strict renovate-config-validator accept the nested
+   * matchBaseBranches, it does not need to be kept in sync with the
+   * repository-level one.
    */
   vulnerabilityAlerts: {
     force: {
-      baseBranchPatterns: ['master', '1.17', '1.21', '1.22', '2.0', '2.1'],
+      baseBranchPatterns: ['1.17'],
       packageRules: [
         {
           matchDepNames: ['ujson'],
