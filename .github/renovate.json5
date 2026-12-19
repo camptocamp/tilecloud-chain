@@ -131,4 +131,26 @@
       enabled: false,
     },
   ],
+  /**
+   * The enabled=false ujson rule above is not enough: updates raised from
+   * vulnerability alerts are applied with force.enabled which overrides plain
+   * packageRules, see https://github.com/renovatebot/renovate/discussions/42760,
+   * so the rule must be repeated inside vulnerabilityAlerts.force.packageRules
+   * (applied after the forced vulnerability rule), see
+   * https://github.com/camptocamp/tilecloud-chain/pull/4252.
+   * The baseBranchPatterns duplicate is required for the strict
+   * renovate-config-validator to allow matchBaseBranches in the nested rules.
+   */
+  vulnerabilityAlerts: {
+    force: {
+      baseBranchPatterns: ['master', '1.17', '1.21', '1.22', '2.0', '2.1'],
+      packageRules: [
+        {
+          matchDepNames: ['ujson'],
+          matchBaseBranches: ['1.17'],
+          enabled: false,
+        },
+      ],
+    },
+  },
 }
