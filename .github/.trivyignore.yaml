@@ -1,0 +1,9 @@
+misconfigurations:
+  # The image is deployed with the GeoMapFish Helm chart, which forces the
+  # container to run as www-data via the pod security context (runAsNonRoot:
+  # true, runAsUser: 33). The non-root USER was added only on the default
+  # branch, this best-effort stabilization branch keeps the Dockerfile as is.
+  - id: DS-0002
+    statement: The container runs as www-data via the Kubernetes security context of the deployment
+    paths:
+      - Dockerfile
