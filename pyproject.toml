@@ -79,7 +79,7 @@ sentry-sdk = "2.8.0"
 webob = "1.8.11"
 azure-core = "1.38.0"
 pyjwt = "2.15.1"
-ujson = "5.13.0"
+ujson = "6.0.0"
 mako = "1.4.3"
 oauthlib = "4.0.1"
 
