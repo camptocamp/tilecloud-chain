@@ -28,7 +28,7 @@ fastapi = {extras = ["standard"], version = "0.141.1"}
 python-dateutil = "2.9.0.post0"
 tilecloud = { version = "1.13.5", extras = ["azure", "aws", "redis", "wsgi"] }
 Jinja2 = "3.1.6"
-PyYAML = "6.0.4"
+PyYAML = "6.0.5"
 Shapely = "2.1.2"
 jsonschema = "4.26.0"
 jsonschema-validator-new = "0.3.2"
@@ -45,7 +45,7 @@ asyncpg = "0.31.0"
 html-sanitizer = "2.6.0"
 pydantic-settings = "2.15.0"
 mapnik = "4.3.2"
-prometheus-fastapi-instrumentator = "8.1.0"
+prometheus-fastapi-instrumentator = "8.1.1"
 
 [tool.poetry.group.dev.dependencies]
 prospector = { extras = ["with_mypy", "with_bandit", "with_pyroma", "with_ruff"], version = "1.19.1" }
@@ -111,7 +111,7 @@ authors = [{name = "Camptocamp",email = "info@camptocamp.com"}]
 packages = [{ include = "tilecloud_chain" }]
 include = ["tilecloud_chain/py.typed", "tilecloud_chain/*.rst", "tilecloud_chain/*.md"]
 requires-python = ">=3.12"
-dependencies = ["c2cwsgiutils[broadcast,debug,oauth2,standard]", "python-dateutil", "tilecloud[aws,azure,redis,wsgi]", "Jinja2", "PyYAML", "Shapely", "jsonschema", "jsonschema-validator-new", "azure-storage-blob", "certifi", "Paste", "psutil", "pyproj", "psycopg[binary]", "aiohttp", "sqlalchemy[asyncio]", "pytest-asyncio", "anyio", "asyncpg", "nest-asyncio", "c2casgiutils[all]", "fastapi[standard]", "html-sanitizer", "pydantic-settings", "mapnik", "aiobotocore", "prometheus-fastapi-instrumentator", "oauthlib (==4.0.1)", "pyjwt (==2.15.1)", "urllib3 (==2.8.0)", "mako (==1.4.3)", "multidict (==6.9.1)", "dnspython (==2.9.2)", "pillow (==13.0.0)", "soupsieve (==4.0.1)", "gunicorn (==27.0.1)", "pydantic (==2.14.4)"]
+dependencies = ["c2cwsgiutils[broadcast,debug,oauth2,standard]", "python-dateutil", "tilecloud[aws,azure,redis,wsgi]", "Jinja2", "PyYAML", "Shapely", "jsonschema", "jsonschema-validator-new", "azure-storage-blob", "certifi", "Paste", "psutil", "pyproj", "psycopg[binary]", "aiohttp", "sqlalchemy[asyncio]", "pytest-asyncio", "anyio", "asyncpg", "nest-asyncio", "c2casgiutils[all]", "fastapi[standard]", "html-sanitizer", "pydantic-settings", "mapnik", "aiobotocore", "prometheus-fastapi-instrumentator", "oauthlib (==4.0.1)", "pyjwt (==2.15.1)", "urllib3 (==2.8.1)", "mako (==1.4.3)", "multidict (==6.9.1)", "dnspython (==2.9.2)", "pillow (==13.0.0)", "soupsieve (==4.0.1)", "gunicorn (==27.0.1)", "pydantic (==2.14.4)"]
 
 [project.urls]
 repository = "https://github.com/camptocamp/tilecloud-chain"
@@ -126,5 +126,5 @@ generate-process = "tilecloud_chain.copy_:process"
 import-expiretiles = "tilecloud_chain.expiretiles:main"
 
 [build-system]
-requires = ["poetry-core==2.4.1", "poetry-dynamic-versioning==1.10.1"]
+requires = ["poetry-core==2.4.1", "poetry-dynamic-versioning==1.10.2"]
 build-backend = "poetry.core.masonry.api"
