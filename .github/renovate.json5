@@ -130,9 +130,20 @@
       matchBaseBranches: ['1.17'],
       enabled: false,
     },
+    /**
+     * Disable pyyaml update on version 1.17, the Docker image runs on Python 3.8 and
+     * the releases fixing the CVEs (6.0.4+) require Python >= 3.10, which poetry cannot
+     * install, so the lock file cannot be updated.
+     * See https://github.com/camptocamp/tilecloud-chain/pull/4303
+     */
+    {
+      matchDepNames: ['pyyaml'],
+      matchBaseBranches: ['1.17'],
+      enabled: false,
+    },
   ],
   /**
-   * The enabled=false ujson and cryptography rules above are not enough:
+   * The enabled=false ujson, cryptography and pyyaml rules above are not enough:
    * updates raised from vulnerability alerts are applied with force.enabled
    * which overrides plain packageRules, see
    * https://github.com/renovatebot/renovate/discussions/42760,
@@ -156,6 +167,11 @@
         },
         {
           matchDepNames: ['cryptography'],
+          matchBaseBranches: ['1.17'],
+          enabled: false,
+        },
+        {
+          matchDepNames: ['pyyaml'],
           matchBaseBranches: ['1.17'],
           enabled: false,
         },
