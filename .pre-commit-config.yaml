@@ -107,11 +107,11 @@ repos:
       - id: copyright
       - id: uv-lock
         additional_dependencies:
-          - uv==0.13.12 # pypi
+          - uv==0.14.0 # pypi
         files: ^\.github/publish/pyproject\.toml$
       - id: poetry2-lock
         additional_dependencies:
-          - poetry==2.5.2 # pypi
+          - poetry==2.5.3 # pypi
       - id: canonicalize
       - id: prospector-to-ruff
         additional_dependencies:
@@ -127,7 +127,7 @@ repos:
         args:
           - --ignore-words=.github/spell-ignore-words.txt
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
   - repo: https://github.com/python-jsonschema/check-jsonschema
@@ -148,7 +148,7 @@ repos:
     hooks:
       - id: ripsecrets
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-format
   - repo: https://github.com/prospector-dev/prospector
@@ -167,8 +167,8 @@ repos:
         additional_dependencies:
           - prospector-profile-duplicated==1.12.0 # pypi
           - prospector-profile-utils==1.27.0 # pypi
-          - pylint[spelling]==4.1.5 # pypi
-          - ruff==0.17.6 # pypi
+          - pylint[spelling]==4.2.1 # pypi
+          - ruff==0.17.8 # pypi
       - id: prospector
         args:
           - --die-on-tool-error
@@ -177,8 +177,8 @@ repos:
           - --profile=utils:pre-commit
         additional_dependencies:
           - prospector-profile-utils==1.27.0 # pypi
-          - ruff==0.17.6 # pypi
-          - pylint[spelling]==4.1.5 # pypi
+          - ruff==0.17.8 # pypi
+          - pylint[spelling]==4.2.1 # pypi
   - repo: https://github.com/sbrunner/jsonschema-validator
     rev: 1.0.0
     hooks:
@@ -190,7 +190,7 @@ repos:
             |jsonschema\-gentypes\.yaml
           )$
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.15.1
+    rev: 45.54.4
     hooks:
       - id: renovate-config-validator
   - repo: https://github.com/sbrunner/python-versions-hook
